@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import { getImage, hasImage } from '../lib/media';
+
+interface Props {
+  image?: { key: string; alt: string };
+  purpose: string;
+  priority?: boolean;
+  class?: string;
+}
+
+const { image, purpose, priority = false, class: className } = Astro.props;
+const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
+const metadata = image && hasImage(image.key) ? getImage(image.key) : undefined;
+---
+
+{
+  metadata && image ? (
+    <Image
+      src={metadata}
+      alt={image.alt}
+      widths={[480, 800, 1200]}
+      sizes="(max-width: 900px) 90vw, 560px"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      class={className}
+    />
+  ) : preview ? (
+    <div class="ph" data-placeholder role="img" aria-label={purpose}>
+      <b>{purpose}</b>
+    </div>
+  ) : null
+}

@@ -1,11 +1,24 @@
 ---
+import MediaFrame from './MediaFrame.astro';
+import { hasImage } from '../lib/media';
+
+interface Props {
+  image?: { key: string; alt: string };
+}
+
+const { image } = Astro.props;
+const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
+const showMedia = Boolean(image && (hasImage(image.key) || preview));
 ---
 
 <section class="about-section">
   <div class="wrap">
-    <div class="about">
-      {/* Decorative shape until a real job photo is wired through MediaFrame. */}
-      <div class="about-visual" aria-hidden="true"></div>
+    <div class:list={['about', { 'about--single': !showMedia }]}>
+      {
+        showMedia && image && (
+          <MediaFrame image={image} purpose="صورة من شغل أنوار بيشة في بيشة" class="about-media" />
+        )
+      }
       <div class="about-card">
         <h2>كلمتين عن أنوار بيشة</h2>
         <p class="about-text">شركة تنظيف من بيشة، نشتغل في بيوت المدينة والمراكز التابعة لها. نوريك شغلنا بالصور قبل ما تحجز.</p>
@@ -24,11 +37,6 @@
 <style>
   .about-section {
     padding-top: 20px;
-  }
-  .about-visual {
-    aspect-ratio: 1 / 1;
-    border-radius: 46% 54% 50% 50% / 50% 46% 54% 50%;
-    background: linear-gradient(160deg, #dcebff, #9fc0ff);
   }
   .about-text {
     color: var(--muted);

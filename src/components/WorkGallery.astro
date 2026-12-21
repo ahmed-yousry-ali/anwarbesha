@@ -1,0 +1,77 @@
+---
+import { getImage as optimizeImage } from 'astro:assets';
+import MediaFrame from './MediaFrame.astro';
+import { getImage as getMedia, hasImage } from '../lib/media';
+import type { WorkItem } from '../data/work';
+
+interface Props {
+  items: WorkItem[];
+}
+
+const { items } = Astro.props;
+const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
+
+const visibleItems = items.filter((item) => {
+  if (item.type === 'image') return preview || hasImage(item.key);
+  const hasPoster = Boolean(item.poster && hasImage(item.poster.key));
+  return preview || hasPoster;
+});
+
+const prepared = await Promise.all(
+  visibleItems.map(async (item) => {
+    if (item.type === 'video' && item.poster && hasImage(item.poster.key)) {
+      const meta = getMedia(item.poster.key);
+      const poster = await optimizeImage({ src: meta, width: 720, format: 'webp' });
+      return { item, posterSrc: poster.src as string | undefined, width: meta.width as number | undefined, height: meta.height as number | undefined };
+    }
+    return {
+      item,
+      posterSrc: undefined as string | undefined,
+      width: undefined as number | undefined,
+      height: undefined as number | undefined,
+    };
+  }),
+);
+
+const videoSrc = (key: string) =>
+  `/media/${key.split('/').map((part) => encodeURIComponent(part)).join('/')}`;
+---
+
+{
+  prepared.length > 0 && (
+    <div class="reels work-gallery">
+      {prepared.map(({ item, posterSrc, width, height }) => (
+        <figure class="work-item">
+          {item.type === 'image' ? (
+            <MediaFrame
+              image={{ key: item.key, alt: item.alt }}
+              purpose={item.caption || item.alt}
+              class="work-media"
+            />
+          ) : posterSrc ? (
+            <video
+              class="work-media"
+              controls
+              preload="none"
+              poster={posterSrc}
+              width={width}
+              height={height}
+              loading="lazy"
+              playsinline
+              aria-label={item.alt}
+            >
+              <source src={videoSrc(item.key)} type="video/mp4" />
+            </video>
+          ) : preview ? (
+            <div class="ph" data-placeholder role="img" aria-label={item.alt}>
+              <b>{item.caption}</b>
+            </div>
+          ) : null}
+          <figcaption class="reel-cap">
+            {[item.caption, item.neighbourhood, item.date].filter(Boolean).join(' · ')}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}

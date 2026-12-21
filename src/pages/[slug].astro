@@ -6,6 +6,8 @@ import FaqList from '../components/FaqList.astro';
 import RelatedServices from '../components/RelatedServices.astro';
 import BookingSteps from '../components/BookingSteps.astro';
 import CtaBand from '../components/CtaBand.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import { hasImage } from '../lib/media';
 import { canonicalUrl } from '../lib/site';
 import { serviceSchema, faqSchema, breadcrumbSchema, type JsonObject } from '../lib/schema';
 import { serviceUrl } from '../lib/links';
@@ -37,6 +39,9 @@ const pageData =
   kind === 'page' ? (entry as CollectionEntry<'pages'>).data : null;
 const path = serviceUrl(data.slug);
 const { Content } = await render(entry);
+const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
+const serviceImage = serviceData?.image;
+const showServiceImage = Boolean(serviceImage && (hasImage(serviceImage.key) || preview));
 
 const breadcrumbItems = [
   { name: 'الرئيسية', url: '/' },
@@ -76,7 +81,16 @@ const schemas: JsonObject[] = serviceData
       <Breadcrumbs items={breadcrumbItems} />
       <h1>{data.h1}</h1>
       {data.answer && <p class="answer">{data.answer}</p>}
-      {/* Optional service image is rendered through MediaFrame once the media library lands. */}
+      {
+        serviceImage && showServiceImage && (
+          <div class="service-media">
+            <MediaFrame
+              image={serviceImage}
+              purpose={`صورة خدمة ${data.h1}`}
+            />
+          </div>
+        )
+      }
       <div class="prose">
         <Content />
       </div>
@@ -110,6 +124,20 @@ const schemas: JsonObject[] = serviceData
     margin: 0 0 28px;
     font-size: 17px;
     color: var(--ink);
+  }
+  .service-media {
+    max-width: 780px;
+    margin: 0 0 28px;
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .service-media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .service-media :global(.ph) {
+    aspect-ratio: 16 / 10;
   }
   .prose {
     max-width: 780px;
