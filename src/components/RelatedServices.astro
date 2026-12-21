@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import ServiceCard from './ServiceCard.astro';
+import { serviceUrl } from '../lib/links';
+
+interface Props {
+  slugs: string[];
+}
+
+const { slugs } = Astro.props;
+const services = await getCollection('services');
+const bySlug = new Map(services.map((entry) => [entry.data.slug, entry]));
+// Slugs that do not have a content entry yet are skipped silently.
+const related = slugs
+  .map((slug) => bySlug.get(slug))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+{
+  related.length > 0 && (
+    <section class="related-services">
+      <div class="wrap">
+        <div class="center">
+          <h2>خدمات مرتبطة</h2>
+        </div>
+        <div class="grid">
+          {related.map((entry) => (
+            <ServiceCard
+              title={entry.data.h1}
+              summary={entry.data.summary}
+              href={serviceUrl(entry.data.slug)}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

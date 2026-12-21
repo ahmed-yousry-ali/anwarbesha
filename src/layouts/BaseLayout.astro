@@ -25,7 +25,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = canonicalUrl(canonicalPath);
+const canonical = decodeURI(canonicalUrl(canonicalPath));
 const ogImageUrl = new URL(ogImage, SITE.url).href;
 const robots = noindex ? 'noindex,nofollow' : 'index,follow';
 // LocalBusiness is emitted once per page from the shared constants; page-passed

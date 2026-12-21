@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  text?: string;
+  badge?: string;
+}
+
+const { title, text, badge } = Astro.props;
+---
+
+<div class="center">
+  {badge && <span class="badge">{badge}</span>}
+  <h2>{title}</h2>
+  {text && <p>{text}</p>}
+</div>

@@ -1,0 +1,36 @@
+---
+interface Props {
+  heading?: string;
+  steps?: { title: string; text: string }[];
+}
+
+const {
+  heading = 'كيف تحجز؟',
+  steps = [
+    { title: 'تواصل معنا على الواتساب', text: 'أرسل نوع الخدمة والحي وصورة للمكان إن أمكن.' },
+    { title: 'نرد عليك بالسعر والموعد', text: 'نوضح لك التفاصيل ونحدد الوقت اللي يناسبك.' },
+    { title: 'نجيك ونشتغل', text: 'الفريق يجي للموقع وينفذ الشغل المتفق عليه.' },
+  ],
+} = Astro.props;
+---
+
+<section class="booking" id="book">
+  <div class="wrap">
+    <div class="band">
+      <div class="center">
+        <h2>{heading}</h2>
+      </div>
+      <div class="steps">
+        {
+          steps.map((step, index) => (
+            <div class="step">
+              <b>{index + 1}</b>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+---
+interface Props {
+  faqs: { q: string; a: string }[];
+  heading?: string;
+  id?: string;
+}
+
+const { faqs, heading = 'الأسئلة الشائعة', id = 'faq' } = Astro.props;
+---
+
+<section class="faq-section" id={id}>
+  <div class="wrap">
+    <div class="center">
+      <h2>{heading}</h2>
+    </div>
+    <div class="faq">
+      {
+        faqs.map((faq, index) => (
+          <details open={index === 0}>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

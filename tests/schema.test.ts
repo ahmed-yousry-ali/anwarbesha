@@ -7,6 +7,7 @@ import {
   websiteSchema,
 } from '../src/lib/schema';
 import { SITE, canonicalUrl, whatsappUrlWithText } from '../src/lib/site';
+import { load } from './helpers/dist';
 
 describe('schema builders', () => {
   it('LocalBusiness uses confirmed NAP only', () => {
@@ -86,5 +87,60 @@ describe('site constants and url helpers', () => {
     expect(url.startsWith('https://wa.me/966532406861?text=')).toBe(true);
     const text = new URL(url).searchParams.get('text');
     expect(text).toBe('أبغى عرض لتنظيف مكيفات');
+  });
+});
+
+describe('AC service page JSON-LD', () => {
+  const slug = 'تنظيف-مكيفات-ببيشة';
+  const $ = load(slug);
+  const blocks = $('script[type="application/ld+json"]')
+    .map((_, el) => JSON.parse($(el).text()))
+    .get() as any[];
+  const pageUrl = `https://anwarbesha.com/${slug}/`;
+  const businessId = 'https://anwarbesha.com/#business';
+
+  it('emits Service linked to the business @id with the canonical url', () => {
+    const service = blocks.find((b) => b['@type'] === 'Service');
+    expect(service).toBeTruthy();
+    expect(service.provider).toEqual({ '@id': businessId });
+    expect(service.url).toBe(pageUrl);
+    expect(service.name).toBe('تنظيف مكيفات ببيشة');
+  });
+
+  it('emits FAQPage whose questions and answers mirror the visible details', () => {
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    expect(faq).toBeTruthy();
+    const questions = faq.mainEntity as any[];
+    const details = $('main details');
+    expect(questions.length).toBe(details.length);
+    expect(details.length).toBeGreaterThanOrEqual(6);
+    details.each((i, el) => {
+      const name = questions[i].name as string;
+      const answer = questions[i].acceptedAnswer.text as string;
+      expect($(el).find('summary').text().trim()).toBe(name);
+      expect($(el).text().replace(/\s+/g, ' ')).toContain(answer);
+    });
+  });
+
+  it('emits a BreadcrumbList in correct order ending at the service page', () => {
+    const crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+    expect(crumbs).toBeTruthy();
+    const items = crumbs.itemListElement as any[];
+    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(items.map((x) => x.position)).toEqual(items.map((_, i) => i + 1));
+    expect(items[0]).toMatchObject({ name: 'الرئيسية', item: canonicalUrl('/') });
+    expect(items[items.length - 1]).toMatchObject({
+      name: 'تنظيف مكيفات ببيشة',
+      item: pageUrl,
+    });
+  });
+
+  it('omits banned keys from every JSON-LD block', () => {
+    expect(blocks.length).toBeGreaterThanOrEqual(4);
+    for (const block of blocks) {
+      expect(JSON.stringify(block)).not.toMatch(
+        /aggregateRating|review|priceRange|openingHours|streetAddress/,
+      );
+    }
   });
 });

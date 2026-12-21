@@ -1,0 +1,131 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqList from '../components/FaqList.astro';
+import RelatedServices from '../components/RelatedServices.astro';
+import BookingSteps from '../components/BookingSteps.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { canonicalUrl } from '../lib/site';
+import { serviceSchema, faqSchema, breadcrumbSchema, type JsonObject } from '../lib/schema';
+import { serviceUrl } from '../lib/links';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  const pages = await getCollection('pages');
+  return [
+    ...services.map((entry) => ({
+      params: { slug: entry.data.slug },
+      props: { kind: 'service' as const, entry },
+    })),
+    ...pages.map((entry) => ({
+      params: { slug: entry.data.slug },
+      props: { kind: 'page' as const, entry },
+    })),
+  ];
+}
+
+type Props =
+  | { kind: 'service'; entry: CollectionEntry<'services'> }
+  | { kind: 'page'; entry: CollectionEntry<'pages'> };
+
+const { kind, entry } = Astro.props;
+const data = entry.data;
+const serviceData =
+  kind === 'service' ? (entry as CollectionEntry<'services'>).data : null;
+const path = serviceUrl(data.slug);
+const { Content } = await render(entry);
+
+const breadcrumbItems = [
+  { name: 'الرئيسية', url: '/' },
+  { name: data.h1, url: path },
+];
+const absoluteUrl = (p: string) => decodeURI(canonicalUrl(p));
+const schemaBreadcrumbs = breadcrumbItems.map((item) => ({
+  name: item.name,
+  url: absoluteUrl(item.url),
+}));
+
+// JSON-LD is built only from content visible on the page (answer, FAQs, breadcrumbs).
+const schemas: JsonObject[] = serviceData
+  ? [
+      serviceSchema({
+        name: serviceData.h1,
+        description: serviceData.answer,
+        url: absoluteUrl(path),
+      }),
+      faqSchema(serviceData.faqs),
+      breadcrumbSchema(schemaBreadcrumbs),
+    ]
+  : [breadcrumbSchema(schemaBreadcrumbs)];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonicalPath={path}
+  schemas={schemas}
+>
+  <article class="service-page">
+    <div class="wrap">
+      <Breadcrumbs items={breadcrumbItems} />
+      <h1>{data.h1}</h1>
+      {data.answer && <p class="answer">{data.answer}</p>}
+      {/* Optional service image is rendered through MediaFrame once the media library lands. */}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+    {
+      serviceData && (
+        <>
+          <FaqList faqs={serviceData.faqs} heading="أسئلة يسألونها عملاؤنا" />
+          <RelatedServices slugs={serviceData.related} />
+        </>
+      )
+    }
+    <BookingSteps />
+    <CtaBand source={data.slug} />
+  </article>
+</BaseLayout>
+
+<style>
+  .service-page {
+    padding-top: 28px;
+  }
+  .answer {
+    background: var(--sky);
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin: 0 0 28px;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .prose {
+    max-width: 780px;
+  }
+  .prose :global(h2) {
+    margin: 34px 0 12px;
+  }
+  .prose :global(h3) {
+    font-size: 20px;
+    margin: 22px 0 8px;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 14px;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-inline-start: 22px;
+  }
+  .prose :global(li) {
+    margin-bottom: 6px;
+  }
+  .prose :global(a) {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
