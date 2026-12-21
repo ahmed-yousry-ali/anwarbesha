@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { localBusinessSchema } from '../lib/schema';
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="شركة تنظيف ببيشة | أنوار بيشة لخدمات التنظيف"
+  description="أنوار بيشة لخدمات التنظيف في بيشة والمراكز التابعة لها: تنظيف مكيفات، كنب ومجالس، سجاد، خزانات مياه، ومكافحة حشرات. تواصل معنا عبر واتساب أو اتصل بنا."
+  canonicalPath="/"
+  schemas={[localBusinessSchema()]}
+>
   <h1>أنوار بيشة</h1>
 </BaseLayout>
