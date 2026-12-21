@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/generate-redirects.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",

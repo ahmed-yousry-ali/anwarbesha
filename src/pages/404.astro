@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((entry) => ({ name: entry.data.h1, href: `/${entry.data.slug}/` }));
+---
+
+<BaseLayout
+  title="الصفحة غير موجودة | أنوار بيشة لخدمات التنظيف في بيشة"
+  description="الرابط اللي فتحته غير موجود أو انتقل لصفحة ثانية. ارجع للرئيسية أو اختر خدمة من خدمات التنظيف في بيشة."
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="wrap notfound">
+    <p class="badge">خطأ 404</p>
+    <h1>الصفحة غير موجودة</h1>
+    <p class="lead">
+      الرابط اللي فتحته قديم أو مكتوب بشكل غير صحيح. يمكنك الرجوع للرئيسية أو اختيار الخدمة اللي تبحث عنها من
+      خدماتنا.
+    </p>
+    <div class="actions">
+      <a class="pill pill-blue" href="/">الرجوع للرئيسية</a>
+      <a class="pill pill-blue" href="/#services">كل الخدمات</a>
+    </div>
+    <nav class="notfound-services" aria-label="خدماتنا">
+      <h2>خدمات التنظيف في بيشة</h2>
+      <ul>
+        {
+          services.map((service) => (
+            <li>
+              <a href={service.href}>{service.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding: 56px 20px 72px;
+    max-width: 820px;
+  }
+  .notfound h1 {
+    margin: 14px 0 12px;
+  }
+  .notfound .lead {
+    max-width: 620px;
+  }
+  .notfound-services {
+    margin-top: 40px;
+  }
+  .notfound-services h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .notfound-services ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px 18px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .notfound-services a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
