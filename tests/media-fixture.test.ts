@@ -1,0 +1,240 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  rmdirSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import * as cheerio from 'cheerio';
+import sharp from 'sharp';
+import {
+  checkRepo,
+  parseHeroKey,
+  parseServiceImageKey,
+} from '../scripts/launch-check.mjs';
+
+const repoRoot = process.cwd();
+const astroBin = join(repoRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
+const launchCheckBin = join(repoRoot, 'scripts', 'launch-check.mjs');
+
+let fixtureRoot = '';
+let nodeModulesLink = '';
+
+const SERVICE_FILES = [
+  'ac-cleaning.md',
+  'sofa-cleaning.md',
+  'pest-control.md',
+  'majlis-cleaning.md',
+  'home-cleaning.md',
+];
+
+function put(rel: string, content: string | Buffer) {
+  const full = join(fixtureRoot, rel);
+  mkdirSync(join(full, '..'), { recursive: true });
+  writeFileSync(full, content);
+}
+
+function walkHtml(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walkHtml(full));
+    else if (entry.name.endsWith('.html')) files.push(full.replaceAll('\\', '/'));
+  }
+  return files;
+}
+
+beforeAll(async () => {
+  fixtureRoot = mkdtempSync(join(tmpdir(), 'anwarbesha-media-fixture-'));
+  for (const item of ['src', 'public', 'docs', 'package.json', 'astro.config.mjs', 'tsconfig.json']) {
+    cpSync(join(repoRoot, item), join(fixtureRoot, item), { recursive: true });
+  }
+  nodeModulesLink = join(fixtureRoot, 'node_modules');
+  symlinkSync(
+    join(repoRoot, 'node_modules'),
+    nodeModulesLink,
+    process.platform === 'win32' ? 'junction' : 'dir',
+  );
+
+  const heroKey = parseHeroKey(fixtureRoot);
+  const serviceKeys = SERVICE_FILES.map((file) =>
+    parseServiceImageKey(readFileSync(join(fixtureRoot, 'src/content/services', file), 'utf8')),
+  );
+  if (!heroKey || serviceKeys.some((key) => !key)) {
+    throw new Error('Fixture setup failed: image keys missing from copied sources');
+  }
+  const keys = serviceKeys as string[];
+  const posterKey = keys[3];
+  const galleryKey = keys[1];
+  const videoKey = 'videos/تجربة-تنظيف-مجلس.mp4';
+
+  // Test-only fixture images generated inside the temp directory; never written to the repo.
+  for (const key of new Set([heroKey, ...keys])) {
+    await sharp({ create: { width: 1200, height: 900, channels: 3, background: { r: 36, g: 87, b: 230 } } })
+      .webp()
+      .toFile(join(fixtureRoot, 'src/assets/uploads', key));
+  }
+  await sharp({ create: { width: 200, height: 60, channels: 4, background: { r: 36, g: 87, b: 230, alpha: 1 } } })
+    .png()
+    .toFile(join(fixtureRoot, 'src/assets/logo.png'));
+
+  put(
+    'src/data/work.ts',
+    `export interface WorkItem {
+  type: 'image' | 'video';
+  key: string;
+  alt: string;
+  caption: string;
+  neighbourhood: string;
+  date: string;
+  poster?: { key: string; alt: string };
+}
+
+export const workItems: WorkItem[] = [
+  {
+    type: 'image',
+    key: '${galleryKey}',
+    alt: 'غسيل كنب من أنوار بيشة في بيشة',
+    caption: 'غسيل كنب',
+    neighbourhood: 'الحي الأول',
+    date: '2026-12-21',
+  },
+  {
+    type: 'video',
+    key: '${videoKey}',
+    alt: 'فيديو تنظيف مجلس في بيشة',
+    caption: 'تنظيف مجلس',
+    neighbourhood: 'حي النخيل',
+    date: '2026-12-20',
+    poster: { key: '${posterKey}', alt: 'مجلس بعد التنظيف' },
+  },
+];
+`,
+  );
+  put(`public/media/${videoKey}`, Buffer.from('fixture-video-bytes'));
+
+  const usedFiles = [heroKey, ...keys, videoKey];
+  const rows = usedFiles.map(
+    (file) =>
+      `| \`${file}\` | صاحب الشركة | تنظيف | الحي | 2026-12-21 | نعم | 1200×900 WebP |`,
+  );
+  put(
+    'docs/media/PROVENANCE.md',
+    [
+      '# توثيق الصور',
+      '',
+      '| الملف | المصدر (صاحب الشركة) | نوع الشغل | الحي | التاريخ | إذن النشر | الأبعاد/الصيغة |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+      ...rows,
+      '',
+    ].join('\n'),
+  );
+
+  const build = spawnSync(process.execPath, [astroBin, 'build'], {
+    cwd: fixtureRoot,
+    env: { ...process.env, PUBLIC_PREVIEW: 'false' },
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  if (build.status !== 0) {
+    throw new Error(`Fixture astro build failed (${build.status}):\n${build.stdout}\n${build.stderr}`);
+  }
+}, 150000);
+
+afterAll(() => {
+  if (!fixtureRoot) return;
+  try {
+    if (nodeModulesLink && existsSync(nodeModulesLink)) {
+      if (process.platform === 'win32') rmdirSync(nodeModulesLink);
+      else unlinkSync(nodeModulesLink);
+    }
+  } finally {
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+describe('fixture build with real image files (temp dir only)', () => {
+  it('emits real <img> elements for logo, hero, services and gallery and satisfies the hygiene contract', () => {
+    expect(existsSync(join(fixtureRoot, 'dist/index.html'))).toBe(true);
+    const pages = walkHtml(join(fixtureRoot, 'dist'));
+    expect(pages.length).toBeGreaterThanOrEqual(18);
+
+    let imgCount = 0;
+    for (const file of pages) {
+      const $ = cheerio.load(readFileSync(file, 'utf8'));
+      $('img').each((_, el) => {
+        imgCount += 1;
+        const img = $(el);
+        const where = `${file} <img src="${img.attr('src') ?? ''}">`;
+        expect((img.attr('alt') ?? '').trim().length, `${where} alt`).toBeGreaterThan(0);
+        expect(Number(img.attr('width')), `${where} width`).toBeGreaterThan(0);
+        expect(Number(img.attr('height')), `${where} height`).toBeGreaterThan(0);
+        expect(['lazy', 'eager'], `${where} loading`).toContain(img.attr('loading'));
+        expect(img.attr('src') ?? '', `${where} local src`).not.toMatch(/^(https?:)?\/\//);
+        const srcset = img.attr('srcset');
+        if (srcset) {
+          for (const candidate of srcset.split(',')) {
+            expect(candidate.trim(), `${where} local srcset`).not.toMatch(/^(https?:)?\/\//);
+          }
+        }
+      });
+    }
+    // 18 pages x logo + hero + 5 priority service images + 1 gallery image.
+    expect(imgCount).toBeGreaterThanOrEqual(25);
+
+    const home = cheerio.load(readFileSync(join(fixtureRoot, 'dist/index.html'), 'utf8'));
+    expect(home('header a.logo img').length).toBe(1);
+    expect(home('header a.logo').text().trim()).toBe('أنوار بيشة');
+    expect(home('.blob img').length).toBe(1);
+    expect(home('.work-gallery img').length).toBe(1);
+    expect(home('.work-gallery video').attr('preload')).toBe('none');
+    expect(home('.work-gallery video').attr('loading')).toBe('lazy');
+    expect(home('.work-gallery video').attr('poster')).toBeTruthy();
+    expect(home('.work-gallery video').attr('width')).toBeTruthy();
+    expect(home('.work-gallery video').attr('height')).toBeTruthy();
+
+    for (const slug of [
+      'تنظيف-مكيفات-ببيشة',
+      'تنظيف-كنب-ببيشة',
+      'مكافحة-حشرات-ببيشة',
+      'تنظيف-مجالس-ببيشة',
+      'تنظيف-منازل-ببيشة',
+    ]) {
+      const $ = cheerio.load(readFileSync(join(fixtureRoot, 'dist', slug, 'index.html'), 'utf8'));
+      expect($('.service-media img').length, `${slug} service image`).toBe(1);
+      expect($('.service-media img').attr('alt')?.length ?? 0).toBeGreaterThan(0);
+    }
+
+    for (const file of pages) {
+      const html = readFileSync(file, 'utf8');
+      expect(html, `${file} placeholder`).not.toContain('data-placeholder');
+      expect(html, `${file} class ph`).not.toMatch(
+        /class=["'](?:[^"']*\s)?ph(?:\s[^"']*)?["']/,
+      );
+    }
+  });
+
+  it('passes launch-check in the temp fixture, including gallery provenance and video existence', () => {
+    const result = checkRepo(fixtureRoot);
+    expect(result.errors).toEqual([]);
+    expect(result.input.missingWorkMedia).toEqual([]);
+    expect(result.input.provenanceOk).toBe(true);
+
+    const cli = spawnSync(process.execPath, [launchCheckBin], {
+      cwd: fixtureRoot,
+      encoding: 'utf8',
+    });
+    expect(cli.status, cli.stderr).toBe(0);
+    expect(cli.stdout).toContain('جاهز للنشر');
+  });
+});

@@ -10,6 +10,7 @@ const cleanLaunch = {
   missingServiceImages: [] as string[],
   provenanceOk: true,
   placeholdersInDist: [] as string[],
+  missingWorkMedia: [] as string[],
 };
 
 describe('validateLaunch', () => {
@@ -45,6 +46,20 @@ describe('validateLaunch', () => {
     const errors = validateLaunch({ ...cleanLaunch, provenanceOk: false });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('PROVENANCE.md');
+  });
+
+  it('reports missing or broken "من شغلنا" media items', () => {
+    const errors = validateLaunch({
+      ...cleanLaunch,
+      missingWorkMedia: [
+        'صورة «من شغلنا» (صورة-خاطئة.webp): الملف غير موجود في src/assets/uploads/',
+        'فيديو «من شغلنا» (videos/مفقود.mp4): الملف غير موجود في public/media/',
+      ],
+    });
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain('من شغلنا');
+    expect(errors[0]).toContain('صورة-خاطئة.webp');
+    expect(errors[1]).toContain('public/media/');
   });
 
   it('reports every banned placeholder found in dist', () => {
