@@ -31,6 +31,7 @@ const pages = defineCollection({
     slug: z.string(),
     updated: z.string(),
     answer: z.string().optional(),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
   }),
 });
 

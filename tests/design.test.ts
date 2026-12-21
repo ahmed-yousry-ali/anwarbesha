@@ -149,7 +149,9 @@ describe('design system', () => {
     const faqSource = readFileSync('src/components/FaqList.astro', 'utf8');
     expect(faqSource).toMatch(/\.faq-section\s+summary\s*\{[^}]*min-height:\s*44px/);
     const acHtml = readFileSync('dist/تنظيف-مكيفات-ببيشة/index.html', 'utf8');
-    expect(acHtml).toMatch(
+    // Astro may inline page-only component CSS in the HTML or emit it in the
+    // shared stylesheet linked from the page; the rule must exist in either.
+    expect(acHtml + '\n' + builtCss).toMatch(
       /\.faq-section\[[^\]]+\]\s+summary\[[^\]]+\]\{[^}]*min-height:\s*44px/,
     );
   });

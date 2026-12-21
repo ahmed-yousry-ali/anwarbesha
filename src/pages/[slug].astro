@@ -33,6 +33,8 @@ const { kind, entry } = Astro.props;
 const data = entry.data;
 const serviceData =
   kind === 'service' ? (entry as CollectionEntry<'services'>).data : null;
+const pageData =
+  kind === 'page' ? (entry as CollectionEntry<'pages'>).data : null;
 const path = serviceUrl(data.slug);
 const { Content } = await render(entry);
 
@@ -57,7 +59,10 @@ const schemas: JsonObject[] = serviceData
       faqSchema(serviceData.faqs),
       breadcrumbSchema(schemaBreadcrumbs),
     ]
-  : [breadcrumbSchema(schemaBreadcrumbs)];
+  : [
+      ...(pageData?.faqs && pageData.faqs.length > 0 ? [faqSchema(pageData.faqs)] : []),
+      breadcrumbSchema(schemaBreadcrumbs),
+    ];
 ---
 
 <BaseLayout
@@ -82,6 +87,11 @@ const schemas: JsonObject[] = serviceData
           <FaqList faqs={serviceData.faqs} heading="أسئلة يسألونها عملاؤنا" />
           <RelatedServices slugs={serviceData.related} />
         </>
+      )
+    }
+    {
+      pageData?.faqs && pageData.faqs.length > 0 && (
+        <FaqList faqs={pageData.faqs} heading="أسئلة يسألونها عملاؤنا" />
       )
     }
     <BookingSteps />
@@ -123,7 +133,7 @@ const schemas: JsonObject[] = serviceData
   .prose :global(li) {
     margin-bottom: 6px;
   }
-  .prose :global(a) {
+  .prose :global(a:not(.btn-wa):not(.pill)) {
     color: var(--blue);
     text-decoration: underline;
     text-underline-offset: 3px;

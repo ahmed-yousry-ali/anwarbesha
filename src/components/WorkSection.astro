@@ -1,0 +1,31 @@
+---
+import type { WorkItem } from '../data/work';
+
+interface Props {
+  items: WorkItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section id="work" class="work-section">
+      <div class="wrap">
+        <div class="center">
+          <h2>من شغلنا في بيشة</h2>
+          <p>صور وفيديوهات من شغل حقيقي، مع الحي والتاريخ.</p>
+        </div>
+        <div class="reels">
+          {items.map((item) => (
+            <figure class="work-item">
+              <figcaption class="reel-cap">
+                {item.caption} · {item.neighbourhood} · {item.date}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
