@@ -106,7 +106,7 @@ npx wrangler pages deploy dist --project-name anwarbesha
 
 1. **إضافة الخاصية:** في [Google Search Console](https://search.google.com/search-console) أضف خاصية **Domain property** للدومين `anwarbesha.com` (وليس URL prefix).
    - التحقق عبر **DNS TXT** في Cloudflare DNS (أسهل وأدوم حل، لأن الدومين على Cloudflare).
-   - أو بديلاً: استخدم meta tag `google-site-verification` عبر متغير البيئة `PUBLIC_GSC_VERIFICATION` إن كان مدعوماً في القالب، وإلا فالتزم بطريقة DNS TXT.
+   - ملاحظة: طريقة meta tag `google-site-verification` عبر `PUBLIC_GSC_VERIFICATION` غير مطبّقة حالياً في القالب — التزم بـ DNS TXT.
 2. **رفع خريطة الموقع:** بعد التأكد أن الدومين النهائي شغال، GSC → **Sitemaps** → أضف `https://anwarbesha.com/sitemap.xml` → Submit. تأكد من حالة **Success** وأنه اكتشف 17 رابطاً.
 3. **طلب الفهرسة:** استخدم **URL Inspection** للرئيسية وصفحات الخدمات المهمة (المكيفات، الكنب، مكافحة الحشرات، المجالس، المنازل) واضغط **Request Indexing** (بحد أقصى ~10–12 طلباً في اليوم؛ باقي الصفحات تتزامن تلقائياً عبر sitemap).
 4. **مراقبة التغطية والـ 301s:** بعد أسبوعين راجع GSC → **Pages / Indexing**: تأكد أن الصفحات الـ 17 مفهرسة، وأن الروابط القديمة ترجع 301 وليست 404 أو Soft 404، وأنه لا توجد أخطاء 5xx. راجع `docs/seo/measurement.md` للروتين الأسبوعي.
