@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import * as cheerio from 'cheerio';
+import type { WorkItem } from '../src/data/work';
+import { hasVisibleWorkItems, workSectionCopy } from '../src/lib/work';
 
 const lum = (hex: string) => {
   const [r, g, b] = hex.match(/\w\w/g)!.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -15,6 +18,16 @@ const cssFiles = existsSync(cssDir) ? readdirSync(cssDir) : [];
 const builtCss = cssFiles.filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${cssDir}/${f}`, 'utf8')).join('\n');
 const sourceCss = existsSync('src/styles/global.css') ? readFileSync('src/styles/global.css', 'utf8') : '';
 const decodeHref = (href: string | undefined) => decodeURIComponent(href ?? '');
+const walkHtml = (dir: string): string[] => {
+  if (!existsSync(dir)) return [];
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walkHtml(full));
+    else if (entry.name.endsWith('.html')) files.push(full);
+  }
+  return files;
+};
 
 describe('design system', () => {
   it('meets WCAG AA contrast for text pairs', () => {
@@ -58,13 +71,20 @@ describe('design system', () => {
     expect(cssFiles.some((f) => f.endsWith('.woff2'))).toBe(true);
   });
 
-  it('header carries the brand, four section links and the phone pill', () => {
+  it('header carries the brand, section links and the phone pill, without a dead /#work link', () => {
     const logo = $('header a.logo');
     expect(logo.text().trim()).toBe('أنوار بيشة');
     expect(logo.attr('href')).toBe('/');
     const hrefs = $('header nav a').map((_, a) => decodeHref($(a).attr('href'))).get();
-    for (const expected of ['/#services', '/#work', '/#faq', '/تواصل/', 'tel:+966532406861']) {
+    for (const expected of ['/#services', '/#faq', '/تواصل/', 'tel:+966532406861']) {
       expect(hrefs).toContain(expected);
+    }
+    expect(hrefs).not.toContain('/#work');
+    expect($('header nav').text()).not.toContain('من شغلنا');
+    // Empty production workItems means WorkSection renders nothing, so no page may link to /#work.
+    for (const file of walkHtml('dist')) {
+      const page = readFileSync(file, 'utf8');
+      expect(page, `${file} dead work link`).not.toContain('href="/#work"');
     }
     const phone = $('header a[data-cta="call"]');
     expect(phone.length).toBe(1);
@@ -117,14 +137,48 @@ describe('design system', () => {
     expect($('a[data-cta-source="home"][data-cta="whatsapp"]').length).toBe(1);
   });
 
-  it('CTA band renders the default heading and reassurance copy', () => {
+  it('CTA band renders the neutral default heading and reassurance copy', () => {
     const cta = $('.cta');
     expect(cta.length).toBe(1);
-    expect(cta.find('h2').text().trim()).toBe('جاهزين نجيك اليوم');
+    expect(cta.find('h2').text().trim()).toBe('اطلب خدمتك الحين');
     expect(cta.find('p').first().text().trim()).toBe('أرسل صورة للمكان، ونرد عليك بالسعر.');
     expect(cta.find('a[data-cta="whatsapp"]').attr('href')).toMatch(
       /^https:\/\/wa\.me\/966532406861\?text=/,
     );
+    expect(html).not.toContain('جاهزين نجيك اليوم');
+  });
+
+  it('keeps the work section copy and visibility tied to actual media types', () => {
+    const image: WorkItem = {
+      type: 'image',
+      key: 'a.webp',
+      alt: 'صورة',
+      caption: 'c',
+      neighbourhood: 'n',
+      date: 'd',
+    };
+    const video: WorkItem = {
+      type: 'video',
+      key: 'videos/a.mp4',
+      alt: 'فيديو',
+      caption: 'c',
+      neighbourhood: 'n',
+      date: 'd',
+      poster: { key: 'p.webp', alt: 'بوستر' },
+      captions: 'captions/a.vtt',
+    };
+    const available = (key: string) => key === 'a.webp' || key === 'p.webp';
+
+    expect(workSectionCopy([image])).toBe('صور من شغل حقيقي، مع الحي والتاريخ.');
+    expect(workSectionCopy([video])).toBe('فيديوهات من شغل حقيقي، مع الحي والتاريخ.');
+    expect(workSectionCopy([image, video])).toBe('صور وفيديوهات من شغل حقيقي، مع الحي والتاريخ.');
+
+    expect(hasVisibleWorkItems([], false, available)).toBe(false);
+    expect(hasVisibleWorkItems([], true, available)).toBe(false);
+    expect(hasVisibleWorkItems([image], false, available)).toBe(true);
+    expect(hasVisibleWorkItems([{ ...image, key: 'missing.webp' }], false, available)).toBe(false);
+    expect(hasVisibleWorkItems([{ ...video, poster: { key: 'missing.webp', alt: 'x' } }], false, available)).toBe(false);
+    expect(hasVisibleWorkItems([image], true, () => false)).toBe(true);
   });
 
   it('mobile action bar uses the 2fr/1fr split with 56px targets and footer clearance', () => {

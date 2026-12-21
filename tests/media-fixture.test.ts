@@ -30,6 +30,8 @@ const launchCheckBin = join(repoRoot, 'scripts', 'launch-check.mjs');
 let fixtureRoot = '';
 let nodeModulesLink = '';
 
+const captionsKey = 'captions/تجربة-تنظيف-مجلس.vtt';
+
 const SERVICE_FILES = [
   'ac-cleaning.md',
   'sofa-cleaning.md',
@@ -98,6 +100,7 @@ beforeAll(async () => {
   neighbourhood: string;
   date: string;
   poster?: { key: string; alt: string };
+  captions?: string;
 }
 
 export const workItems: WorkItem[] = [
@@ -117,11 +120,16 @@ export const workItems: WorkItem[] = [
     neighbourhood: 'حي النخيل',
     date: '2026-12-20',
     poster: { key: '${posterKey}', alt: 'مجلس بعد التنظيف' },
+    captions: '${captionsKey}',
   },
 ];
 `,
   );
   put(`public/media/${videoKey}`, Buffer.from('fixture-video-bytes'));
+  put(
+    `public/media/${captionsKey}`,
+    'WEBVTT\n\n00:00.000 --> 00:01.000\nتنظيف المجلس خطوة بخطوة\n',
+  );
 
   const usedFiles = [heroKey, ...keys, videoKey];
   const rows = usedFiles.map(
@@ -198,10 +206,24 @@ describe('fixture build with real image files (temp dir only)', () => {
     expect(home('.blob img').length).toBe(1);
     expect(home('.work-gallery img').length).toBe(1);
     expect(home('.work-gallery video').attr('preload')).toBe('none');
-    expect(home('.work-gallery video').attr('loading')).toBe('lazy');
+    expect(home('.work-gallery video').attr('loading')).toBeUndefined();
     expect(home('.work-gallery video').attr('poster')).toBeTruthy();
     expect(home('.work-gallery video').attr('width')).toBeTruthy();
     expect(home('.work-gallery video').attr('height')).toBeTruthy();
+    const track = home('.work-gallery video track');
+    expect(track.length).toBe(1);
+    expect(track.attr('kind')).toBe('captions');
+    expect(track.attr('srclang')).toBe('ar');
+    expect(track.attr('label')).toBe('عربي');
+    expect(decodeURIComponent(track.attr('src') ?? '')).toBe(`/media/${captionsKey}`);
+    expect(existsSync(join(fixtureRoot, 'dist/media', captionsKey))).toBe(true);
+    // With a visible gallery item the header renders the /#work link and the section blurb mentions both types.
+    const headerHrefs = home('header nav a')
+      .map((_, a) => decodeURIComponent(home(a).attr('href') ?? ''))
+      .get();
+    expect(headerHrefs).toContain('/#work');
+    expect(home('#work').length).toBe(1);
+    expect(home('#work').text()).toContain('صور وفيديوهات من شغل حقيقي');
 
     for (const slug of [
       'تنظيف-مكيفات-ببيشة',

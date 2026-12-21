@@ -11,6 +11,11 @@ export interface WorkItem {
   date: string;
   /** Required for videos: poster image from src/assets/uploads/. */
   poster?: { key: string; alt: string };
+  /**
+   * Required for videos: WebVTT captions file path relative to /media/
+   * (e.g. captions/تنظيف-كنب-بيشة.vtt), stored under public/media/.
+   */
+  captions?: string;
 }
 
 /**

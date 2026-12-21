@@ -105,6 +105,19 @@ describe('_headers', () => {
   });
 });
 
+describe('repository hygiene', () => {
+  it('ignores local brainstorm/design scratch dirs and requires a private deploy repo', () => {
+    const ignore = read('.gitignore');
+    expect(ignore).toMatch(/^\.superpowers\/$/m);
+    expect(ignore).toMatch(/^\.impeccable\/$/m);
+    const deploy = read('docs/deploy/cloudflare.md');
+    expect(deploy).toContain('**خاصاً (Private)**');
+    for (const internal of ['docs/superpowers/', 'PRODUCT.md', '.superpowers/', '.impeccable/']) {
+      expect(deploy).toContain(internal);
+    }
+  });
+});
+
 describe('llms.txt', () => {
   it('is built with the business name, area, phone and main links', () => {
     expect(existsSync('dist/llms.txt')).toBe(true);

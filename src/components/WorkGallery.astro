@@ -33,7 +33,7 @@ const prepared = await Promise.all(
   }),
 );
 
-const videoSrc = (key: string) =>
+const mediaUrl = (key: string) =>
   `/media/${key.split('/').map((part) => encodeURIComponent(part)).join('/')}`;
 ---
 
@@ -56,11 +56,18 @@ const videoSrc = (key: string) =>
               poster={posterSrc}
               width={width}
               height={height}
-              loading="lazy"
               playsinline
               aria-label={item.alt}
             >
-              <source src={videoSrc(item.key)} type="video/mp4" />
+              <source src={mediaUrl(item.key)} type="video/mp4" />
+              {item.captions && (
+                <track
+                  kind="captions"
+                  srclang="ar"
+                  label="عربي"
+                  src={mediaUrl(item.captions)}
+                />
+              )}
             </video>
           ) : preview ? (
             <div class="ph" data-placeholder role="img" aria-label={item.alt}>

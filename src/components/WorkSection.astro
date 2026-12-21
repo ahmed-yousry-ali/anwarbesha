@@ -2,6 +2,7 @@
 import type { WorkItem } from '../data/work';
 import WorkGallery from './WorkGallery.astro';
 import { hasImage } from '../lib/media';
+import { hasVisibleWorkItems, workSectionCopy } from '../lib/work';
 
 interface Props {
   items: WorkItem[];
@@ -9,12 +10,7 @@ interface Props {
 
 const { items } = Astro.props;
 const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
-const hasVisibleItems =
-  preview ||
-  items.some((item) =>
-    item.type === 'image' ? hasImage(item.key) : Boolean(item.poster && hasImage(item.poster.key)),
-  );
-const showSection = items.length > 0 && hasVisibleItems;
+const showSection = hasVisibleWorkItems(items, preview, hasImage);
 ---
 
 {
@@ -23,7 +19,7 @@ const showSection = items.length > 0 && hasVisibleItems;
       <div class="wrap">
         <div class="center">
           <h2>من شغلنا في بيشة</h2>
-          <p>صور وفيديوهات من شغل حقيقي، مع الحي والتاريخ.</p>
+          <p>{workSectionCopy(items)}</p>
         </div>
         <WorkGallery items={items} />
       </div>

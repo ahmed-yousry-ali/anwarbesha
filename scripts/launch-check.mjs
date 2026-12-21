@@ -190,10 +190,10 @@ function stringField(source, field) {
 
 /**
  * Parses the `workItems` array from src/data/work.ts source text.
- * Returns one record per item with its image/video key and optional poster key.
+ * Returns one record per item with its image/video key, optional poster key and optional captions path.
  *
  * @param {string} source
- * @returns {{ type: string | null, key: string | null, posterKey: string | null }[]}
+ * @returns {{ type: string | null, key: string | null, posterKey: string | null, captions: string | null }[]}
  */
 export function parseWorkItems(source) {
   const decl = source.match(/^[ \t]*export const workItems\b[^=]*=\s*\[/m);
@@ -208,6 +208,7 @@ export function parseWorkItems(source) {
       type: stringField(withoutPoster, 'type'),
       key: stringField(withoutPoster, 'key'),
       posterKey: posterMatch ? keyFromFlowOrBlock(posterMatch[1]) : null,
+      captions: stringField(withoutPoster, 'captions'),
     };
   });
 }
@@ -390,6 +391,15 @@ export function checkRepo(root = process.cwd()) {
               `بوستر فيديو «من شغلنا» (${item.posterKey}): الملف غير موجود في src/assets/uploads/`,
             );
           }
+        }
+        if (!item.captions) {
+          missingWorkMedia.push(
+            `فيديو «من شغلنا» (${keyLabel}): يحتاج ملف ترجمة نصية WebVTT في حقل captions`,
+          );
+        } else if (!publicMediaExists(root, item.captions)) {
+          missingWorkMedia.push(
+            `ملف ترجمة فيديو «من شغلنا» (${item.captions}): الملف غير موجود في public/media/`,
+          );
         }
       } else {
         missingWorkMedia.push(`عنصر «من شغلنا» (${keyLabel}) نوعه غير معروف: ${item.type ?? 'بدون نوع'}`);

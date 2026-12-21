@@ -1,10 +1,16 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { SITE } from '../lib/site';
+import { hasImage } from '../lib/media';
+import { hasVisibleWorkItems } from '../lib/work';
+import { workItems } from '../data/work';
+
+const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
+const showWorkLink = hasVisibleWorkItems(workItems, preview, hasImage);
 
 const navLinks = [
   { href: '/#services', label: 'الخدمات' },
-  { href: '/#work', label: 'من شغلنا' },
+  ...(showWorkLink ? [{ href: '/#work', label: 'من شغلنا' }] : []),
   { href: '/#faq', label: 'الأسئلة' },
   { href: '/تواصل/', label: 'تواصل' },
 ];

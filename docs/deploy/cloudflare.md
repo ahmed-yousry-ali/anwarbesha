@@ -24,7 +24,8 @@
 
 ## 2. GitHub
 
-- أنشئ مستودعاً جديداً على GitHub (خاص أو عام) باسم مقترح `anwarbesha` — بدون إضافة README أو `.gitignore` من واجهة GitHub.
+- أنشئ مستودعاً جديداً على GitHub **خاصاً (Private)** باسم مقترح `anwarbesha` — بدون إضافة README أو `.gitignore` من واجهة GitHub. المستودع يحتوي ملفات داخلية للمشروع (`docs/superpowers/`، `PRODUCT.md`، وملفات مسودة محلية) لا يُفترض نشرها للعامة.
+- **لو اخترت مستودعاً عاماً (Public) رغم ذلك:** لازم تشيل الملفات الداخلية `docs/superpowers/` و`PRODUCT.md` و`.superpowers/` و`.impeccable/` من المستودع **ومن تاريخ Git بالكامل** قبل أول `git push` (مثلاً بـ `git filter-repo`)، لأن حذفها في commit لاحق لا يخفيها من التاريخ العام. الملفات المحلية `.superpowers/` و`.impeccable/` مستثناة أصلاً في `.gitignore`.
 - تأكد أن اسم الفرع الرئيسي `main` وأن كل التغييرات مدموجة فيه (لو كنت على فرع تطوير ادمجه أولاً)، ثم اعمل merge إلى `main` قبل الدفع:
   ```bash
   git checkout main

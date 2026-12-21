@@ -86,6 +86,7 @@ const COMPLETE_WORK = `export const workItems: WorkItem[] = [
     neighbourhood: '',
     date: '',
     poster: { key: 'majlis.webp', alt: 'بوستر المجلس' },
+    captions: 'captions/تجربة-تنظيف.vtt',
   },
 ];`;
 
@@ -105,6 +106,7 @@ function makeRepo(options: { work?: string; acInline?: boolean; provenance?: str
   }
   put(root, 'src/data/work.ts', options.work ?? COMPLETE_WORK);
   put(root, 'public/media/videos/تجربة-تنظيف.mp4', 'fake-video');
+  put(root, 'public/media/captions/تجربة-تنظيف.vtt', 'WEBVTT\n\n00:00.000 --> 00:01.000\nتجربة\n');
   const provenanceFiles = ['hero.webp', ...Object.values(SERVICE_KEYS), 'تجربة-تنظيف.mp4'];
   put(root, 'docs/media/PROVENANCE.md', options.provenance ?? provenanceDoc(provenanceFiles));
   put(root, 'dist/index.html', '<!doctype html><html><body><p>نظيف</p></body></html>');
@@ -145,11 +147,17 @@ export const workItems: WorkItem[] = [
     alt: 'فيديو',
     caption: 'cap',
     poster: { key: 'poster.webp', alt: 'بوستر' },
+    captions: 'captions/تجربة.vtt',
   },
 ];`;
     expect(parseWorkItems(source)).toEqual([
-      { type: 'image', key: 'one.webp', posterKey: null },
-      { type: 'video', key: 'videos/تجربة.mp4', posterKey: 'poster.webp' },
+      { type: 'image', key: 'one.webp', posterKey: null, captions: null },
+      {
+        type: 'video',
+        key: 'videos/تجربة.mp4',
+        posterKey: 'poster.webp',
+        captions: 'captions/تجربة.vtt',
+      },
     ]);
   });
 
@@ -235,6 +243,30 @@ describe('checkRepo and CLI', () => {
     expect(provenanceIssues.some((i) => i.includes('sofa-typo.webp'))).toBe(true);
     expect(errors.some((e) => e.includes('من شغلنا') && e.includes('sofa-typo.webp'))).toBe(true);
     expect(errors.some((e) => e.includes('videos/missing.mp4'))).toBe(true);
+  });
+
+  it('requires WebVTT captions for every gallery video and checks the file exists', () => {
+    const noCaptions = `export const workItems: WorkItem[] = [
+  {
+    type: 'video',
+    key: 'videos/تجربة-تنظيف.mp4',
+    alt: 'فيديو مجلس',
+    caption: 'تنظيف مجلس',
+    poster: { key: 'majlis.webp', alt: 'بوستر المجلس' },
+  },
+];`;
+    const missingCaptions = checkRepo(makeRepo({ work: noCaptions }));
+    expect(missingCaptions.input.missingWorkMedia).toHaveLength(1);
+    expect(missingCaptions.input.missingWorkMedia[0]).toContain('captions');
+    expect(missingCaptions.input.missingWorkMedia[0]).toContain('WebVTT');
+    expect(missingCaptions.errors.some((e) => e.includes('من شغلنا') && e.includes('WebVTT'))).toBe(true);
+
+    const badPath = COMPLETE_WORK.replace('captions/تجربة-تنظيف.vtt', 'captions/missing.vtt');
+    const missingFile = checkRepo(makeRepo({ work: badPath }));
+    expect(missingFile.input.missingWorkMedia).toHaveLength(1);
+    expect(missingFile.input.missingWorkMedia[0]).toContain('captions/missing.vtt');
+    expect(missingFile.input.missingWorkMedia[0]).toContain('public/media/');
+    expect(missingFile.errors.some((e) => e.includes('captions/missing.vtt') && e.includes('public/media/'))).toBe(true);
   });
 
   it('catches missing service images (including inline YAML) and pending provenance', () => {
