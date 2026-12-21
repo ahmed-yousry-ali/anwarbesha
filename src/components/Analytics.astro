@@ -1,0 +1,40 @@
+---
+// GA4 is opt-in: without PUBLIC_GA4_ID at build time this renders nothing,
+// so the default build ships zero JavaScript.
+const rawId = (import.meta.env.PUBLIC_GA4_ID ?? '').trim();
+const ga4Id = /^G-[A-Za-z0-9]{4,}$/.test(rawId) ? rawId : '';
+
+const clickTrackingScript = ga4Id
+  ? `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(ga4Id)});
+document.addEventListener('click', function (event) {
+  var target = event.target;
+  var cta = target && target.closest ? target.closest('[data-cta]') : null;
+  if (!cta) return;
+  var kind = cta.getAttribute('data-cta');
+  var eventName = kind === 'whatsapp' ? 'whatsapp_click' : kind === 'call' ? 'call_click' : '';
+  if (!eventName) return;
+  gtag('event', eventName, {
+    cta_source: cta.getAttribute('data-cta-source') || 'unknown',
+    link_url: cta.getAttribute('href') || ''
+  });
+});
+`
+  : '';
+---
+
+{
+  ga4Id && (
+    <>
+      <script
+        is:inline
+        async
+        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
+      />
+      <script is:inline set:html={clickTrackingScript} />
+    </>
+  )
+}

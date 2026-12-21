@@ -6,6 +6,7 @@ import { localBusinessSchema, type JsonObject } from '../lib/schema';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ActionBar from '../components/ActionBar.astro';
+import Analytics from '../components/Analytics.astro';
 
 interface Props {
   title: string;
@@ -75,5 +76,6 @@ const pageSchemas: JsonObject[] = [
     <main id="main-content" tabindex="-1"><slot /></main>
     <Footer />
     <ActionBar />
+    <Analytics />
   </body>
 </html>
