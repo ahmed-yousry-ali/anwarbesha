@@ -1,0 +1,69 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Astro static site, content as Markdown files, deployed free on Cloudflare Pages from a GitHub repo. No WordPress. 301 redirects from the old WordPress URLs live in a Cloudflare `_redirects` file. Content is edited by the site owner working with Claude; a web CMS (e.g. Pages CMS) may be added later.
+
+## Users
+
+People in Bisha and the centers around it (Bisha governorate) who need a home or business cleaned now: a smelly or weak AC before summer, a stained sofa or majlis before guests or Eid, insects in the house. They arrive mostly from Google search and Google Maps on a phone, often in a hurry, and want to know: do they serve my area, what exactly do they do, roughly what does it cost, can I trust them, and how do I book on WhatsApp.
+
+## Product Purpose
+
+The site wins local Google searches in Bisha for cleaning keywords and turns visitors into WhatsApp messages and calls to the cleaning company. Success is more booked jobs from search, measured by calls and WhatsApp chats. The site owner is a referral partner who earns commission; the company does the work.
+
+## Positioning
+
+A real, local cleaning crew in Bisha showing its own work: real photos and videos from actual jobs, plain specific explanations of how each job is done, and honest advice, including when a customer does not need the service. Competitors in this market are classified ads (Haraj, OpenSooq) and thin template sites with no real proof.
+
+## Operating Context
+
+- Booking happens on WhatsApp or by phone: 0532406861 (the company's own number). No online booking or payment.
+- Customers ask about price, duration, mess, whether they must be home, and guarantees.
+- Summers are long and hot (40°C+), with seasonal dust; AC cleaning demand peaks before summer.
+- The company will create and verify its Google Business Profile; the site must match its name, phone, and area exactly (NAP consistency).
+
+## Capabilities and Constraints
+
+- Highest-value services, in order: AC cleaning, sofa cleaning, pest control, majlis cleaning, general home cleaning (villas, apartments).
+- Further services: carpets/moquette, water tank cleaning, drain unclogging, marble polishing/floors, kitchens and grease, post-construction cleaning, curtains and mattresses, facades and glass, commercial premises (mosques, schools, restaurants, offices).
+- Service area: Bisha city and the centers within Bisha governorate. Exact list of centers: undecided, to confirm with the owner.
+- About 20 pages total: home, ~12 service pages, one commercial page, 3 guides, about, contact/service area.
+- Prices, durations, guarantee terms, and years in business are not yet supplied. Where missing, copy routes the visitor to WhatsApp for a quote rather than stating a number.
+- Arabic only, right-to-left. Mobile-first.
+- Search performance is a hard requirement: fast static pages, clean semantic HTML, LocalBusiness/Service/FAQ schema.
+
+## Brand Commitments
+
+- Name: أنوار بيشة (Anwar Besha). A logo exists; file not yet collected.
+- Visual direction (chosen 2026-11-29): the cleaning-category standard, played straight and executed at full craft. The user picked it over distinctive directions after seeing both. References that set the craft bar: "Super Cleaners" (dribbble.com/shots/23655045) for the look, "BlueSpring" (dribbble.com/shots/26149922) for local-SEO sections and video-led proof. Main site design: `index.html` (the only direction; the green alternative was removed 2026-12-21).
+- No stock photos of models: every person and job image is real footage from the company.
+- Voice: Modern Standard Arabic softened with light Saudi words (وش، كذا، زين، يبغى، الحين); never Egyptian forms. First person plural, from the team. Specific over impressive; no "أفضل شركة" superlatives or generic AI phrasing.
+
+## Evidence on Hand
+
+- Real job photos and videos: promised by the owner, not yet received.
+- Years of experience: known to the owner, number not yet supplied.
+- Logo: exists, file not yet received.
+- Rewritten AC cleaning article: `../anwarbesha.com-audit/content/تنظيف-مكيفات-ببيشة.md`.
+- No guarantee is offered (confirmed 2026-11-30): never claim one anywhere.
+- Street address and opening hours: being asked from the owner; omit until confirmed.
+- Absent, must not be fabricated: Google reviews or star ratings, commercial registration number, customer testimonials, prices.
+
+## Product Principles
+
+1. Proof over promises: every claim is backed by a real photo, number, or explanation, or it is left out.
+2. One tap to WhatsApp or call from anywhere on the page.
+3. Local, not generic: name Bisha, its centers, its heat and dust, in ways a template site could not.
+4. Honest advice builds trust: say when the customer does not need the service.
+5. Speed is a feature: pages must load instantly on a mid-range phone on mobile data.
+
+## Accessibility & Inclusion
+
+WCAG 2.2 AA. Arabic RTL with readable body sizes for older readers; large tap targets for phone and WhatsApp actions.
