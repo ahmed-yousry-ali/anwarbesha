@@ -144,4 +144,13 @@ describe('design system', () => {
     expect((html.match(/✦/g) ?? []).length).toBeLessThanOrEqual(3);
     expect(html).not.toMatch(/\[؟\]/);
   });
+
+  it('FAQ summary is a 44px+ touch target', () => {
+    const faqSource = readFileSync('src/components/FaqList.astro', 'utf8');
+    expect(faqSource).toMatch(/\.faq-section\s+summary\s*\{[^}]*min-height:\s*44px/);
+    const acHtml = readFileSync('dist/تنظيف-مكيفات-ببيشة/index.html', 'utf8');
+    expect(acHtml).toMatch(
+      /\.faq-section\[[^\]]+\]\s+summary\[[^\]]+\]\{[^}]*min-height:\s*44px/,
+    );
+  });
 });
