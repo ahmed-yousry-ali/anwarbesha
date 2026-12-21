@@ -18,7 +18,14 @@ function readServiceMeta(file: string) {
   const related = [...relatedBlock.matchAll(/-\s+"?([^"\r\n]+)"?/g)].map((m) =>
     m[1].trim(),
   );
-  return { slug: str('slug'), h1: str('h1'), related };
+  return {
+    slug: str('slug'),
+    h1: str('h1'),
+    title: str('title'),
+    description: str('description'),
+    keyword: str('keyword'),
+    related,
+  };
 }
 
 const SERVICE_META: Record<string, ReturnType<typeof readServiceMeta>> =
@@ -31,12 +38,21 @@ const SERVICE_META: Record<string, ReturnType<typeof readServiceMeta>> =
       }),
   );
 
-const PRIORITY_SERVICES = [
+const REQUIRED_SERVICES = [
   'تنظيف-مكيفات-ببيشة',
   'تنظيف-كنب-ببيشة',
   'مكافحة-حشرات-ببيشة',
   'تنظيف-مجالس-ببيشة',
   'تنظيف-منازل-ببيشة',
+  'تنظيف-سجاد-ببيشة',
+  'تنظيف-خزانات-ببيشة',
+  'تسليك-مجاري-ببيشة',
+  'جلي-رخام-ببيشة',
+  'تنظيف-مطابخ-ببيشة',
+  'تنظيف-بعد-البناء-ببيشة',
+  'تنظيف-ستائر-ومراتب-ببيشة',
+  'تنظيف-واجهات-ببيشة',
+  'تنظيف-المنشآت-ببيشة',
 ];
 
 const MIN_FAQS: Record<string, number> = {
@@ -45,13 +61,96 @@ const MIN_FAQS: Record<string, number> = {
   'مكافحة-حشرات-ببيشة': 5,
   'تنظيف-مجالس-ببيشة': 5,
   'تنظيف-منازل-ببيشة': 5,
+  'تنظيف-سجاد-ببيشة': 4,
+  'تنظيف-خزانات-ببيشة': 4,
+  'تسليك-مجاري-ببيشة': 4,
+  'جلي-رخام-ببيشة': 4,
+  'تنظيف-مطابخ-ببيشة': 4,
+  'تنظيف-بعد-البناء-ببيشة': 4,
+  'تنظيف-ستائر-ومراتب-ببيشة': 4,
+  'تنظيف-واجهات-ببيشة': 4,
+  'تنظيف-المنشآت-ببيشة': 4,
 };
 
-describe.each(PRIORITY_SERVICES)('priority service page: %s', (slug) => {
+const EXPECTED_RELATED: Record<string, string[]> = {
+  'تنظيف-سجاد-ببيشة': [
+    'تنظيف-كنب-ببيشة',
+    'تنظيف-مجالس-ببيشة',
+    'تنظيف-منازل-ببيشة',
+  ],
+  'تنظيف-خزانات-ببيشة': [
+    'تنظيف-منازل-ببيشة',
+    'تنظيف-مطابخ-ببيشة',
+    'مكافحة-حشرات-ببيشة',
+  ],
+  'تسليك-مجاري-ببيشة': [
+    'تنظيف-منازل-ببيشة',
+    'تنظيف-مطابخ-ببيشة',
+    'تنظيف-المنشآت-ببيشة',
+  ],
+  'جلي-رخام-ببيشة': [
+    'تنظيف-منازل-ببيشة',
+    'تنظيف-بعد-البناء-ببيشة',
+    'تنظيف-المنشآت-ببيشة',
+  ],
+  'تنظيف-مطابخ-ببيشة': [
+    'تنظيف-منازل-ببيشة',
+    'تنظيف-بعد-البناء-ببيشة',
+    'تنظيف-المنشآت-ببيشة',
+  ],
+  'تنظيف-بعد-البناء-ببيشة': [
+    'تنظيف-منازل-ببيشة',
+    'جلي-رخام-ببيشة',
+    'تنظيف-واجهات-ببيشة',
+  ],
+  'تنظيف-ستائر-ومراتب-ببيشة': [
+    'تنظيف-كنب-ببيشة',
+    'تنظيف-مجالس-ببيشة',
+    'تنظيف-منازل-ببيشة',
+  ],
+  'تنظيف-واجهات-ببيشة': [
+    'تنظيف-بعد-البناء-ببيشة',
+    'تنظيف-المنشآت-ببيشة',
+    'تنظيف-منازل-ببيشة',
+  ],
+  'تنظيف-المنشآت-ببيشة': [
+    'مكافحة-حشرات-ببيشة',
+    'تنظيف-منازل-ببيشة',
+    'تنظيف-واجهات-ببيشة',
+  ],
+};
+
+const internalLinks = (slug: string) => {
+  const $ = load(slug);
+  return [...new Set(
+    $('main a[href^="/"]')
+      .map((_, a) => decodeURIComponent($(a).attr('href') ?? ''))
+      .get(),
+  )];
+};
+
+describe('all fourteen service pages exist with unique metadata', () => {
+  it('has a content file and built page for every required service', () => {
+    for (const slug of REQUIRED_SERVICES) {
+      expect(SERVICE_META[slug], `missing content file for ${slug}`).toBeTruthy();
+      expect(existsSync(pagePath(slug)), `missing built page for ${slug}`).toBe(true);
+    }
+    const titles = REQUIRED_SERVICES.map((s) => SERVICE_META[s].title);
+    const descriptions = REQUIRED_SERVICES.map((s) => SERVICE_META[s].description);
+    expect(new Set(titles).size).toBe(REQUIRED_SERVICES.length);
+    expect(new Set(descriptions).size).toBe(REQUIRED_SERVICES.length);
+  });
+});
+
+describe.each(REQUIRED_SERVICES)('service page: %s', (slug) => {
   it('has a built page with the frontmatter h1, canonical, 700+ words and no banned words', () => {
     expect(existsSync(pagePath(slug)), `missing built page for ${slug}`).toBe(true);
     const meta = SERVICE_META[slug];
     expect(meta?.h1).toBeTruthy();
+    expect(meta?.title.length).toBeGreaterThanOrEqual(35);
+    expect(meta?.title.length).toBeLessThanOrEqual(65);
+    expect(meta?.description.length).toBeGreaterThanOrEqual(120);
+    expect(meta?.description.length).toBeLessThanOrEqual(160);
     const $ = load(slug);
     expect($('h1').length).toBe(1);
     expect($('h1').text().trim()).toBe(meta.h1);
@@ -60,7 +159,12 @@ describe.each(PRIORITY_SERVICES)('priority service page: %s', (slug) => {
     );
     expect(words(mainText(slug))).toBeGreaterThanOrEqual(700);
     expect(mainText(slug)).not.toMatch(BANNED);
-    expect($('title').text()).toContain(meta.h1);
+    expect($('title').text()).toBe(meta.title);
+    expect(
+      meta.title.includes(meta.h1) || meta.title.includes(meta.keyword),
+      `title for ${slug} should contain its h1 or keyword`,
+    ).toBe(true);
+    expect($('meta[name="description"]').attr('content')).toBe(meta.description);
   });
 
   it('has the minimum FAQs, 3+ internal links in main and a built page for every related slug', () => {
@@ -68,12 +172,15 @@ describe.each(PRIORITY_SERVICES)('priority service page: %s', (slug) => {
     expect(meta?.related.length ?? 0).toBeGreaterThanOrEqual(3);
     const $ = load(slug);
     expect($('main details').length).toBeGreaterThanOrEqual(MIN_FAQS[slug]);
-    const links = $('main a[href^="/"]')
-      .map((_, a) => $(a).attr('href'))
-      .get();
-    expect(new Set(links).size).toBeGreaterThanOrEqual(3);
+    const links = internalLinks(slug);
+    expect(links.length).toBeGreaterThanOrEqual(3);
+    expect(links).toContain('/');
+    expect(links).toContain('/تواصل/');
     for (const target of meta.related) {
       expect(existsSync(pagePath(target)), `missing related page ${target}`).toBe(true);
+    }
+    if (EXPECTED_RELATED[slug]) {
+      expect(meta.related).toEqual(EXPECTED_RELATED[slug]);
     }
   });
 });
