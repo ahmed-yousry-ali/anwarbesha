@@ -1,6 +1,11 @@
 ---
+import '@fontsource-variable/readex-pro';
+import '../styles/global.css';
 import { SITE, canonicalUrl } from '../lib/site';
 import { localBusinessSchema, type JsonObject } from '../lib/schema';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
 
 interface Props {
   title: string;
@@ -66,6 +71,9 @@ const pageSchemas: JsonObject[] = [
   </head>
   <body>
     <a class="skip-link" href="#main-content">تخطى إلى المحتوى</a>
-    <main id="main-content"><slot /></main>
+    <Header />
+    <main id="main-content" tabindex="-1"><slot /></main>
+    <Footer />
+    <ActionBar />
   </body>
 </html>

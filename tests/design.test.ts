@@ -1,0 +1,147 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import * as cheerio from 'cheerio';
+
+const lum = (hex: string) => {
+  const [r, g, b] = hex.match(/\w\w/g)!.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+const html = readFileSync('dist/index.html', 'utf8');
+const $ = cheerio.load(html);
+const cssDir = 'dist/_astro';
+const cssFiles = existsSync(cssDir) ? readdirSync(cssDir) : [];
+const builtCss = cssFiles.filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${cssDir}/${f}`, 'utf8')).join('\n');
+const sourceCss = existsSync('src/styles/global.css') ? readFileSync('src/styles/global.css', 'utf8') : '';
+const decodeHref = (href: string | undefined) => decodeURIComponent(href ?? '');
+
+describe('design system', () => {
+  it('meets WCAG AA contrast for text pairs', () => {
+    expect(ratio('#0F1B3D', '#1EC3E8')).toBeGreaterThanOrEqual(4.5); // ink on cyan CTA
+    expect(ratio('#FFFFFF', '#2457E6')).toBeGreaterThanOrEqual(4.5); // white on blue
+    expect(ratio('#5D6787', '#FFFFFF')).toBeGreaterThanOrEqual(4.5); // muted on white
+    expect(ratio('#FFFFFF', '#1A3FB0')).toBeGreaterThanOrEqual(4.5); // white on blue-deep
+  });
+
+  it('page has chrome, skip link, CTA links and no external fonts', () => {
+    const html = readFileSync('dist/index.html', 'utf8');
+    const $ = cheerio.load(html);
+    expect($('a.skip-link').length).toBe(1);
+    expect($('header nav a').length).toBeGreaterThanOrEqual(4);
+    expect($('footer').length).toBe(1);
+    expect($('a[data-cta="whatsapp"]').first().attr('href')).toMatch(/^https:\/\/wa\.me\/966532406861/);
+    expect($('a[data-cta="call"]').first().attr('href')).toBe('tel:+966532406861');
+    expect(html).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    const css = readdirSync('dist/_astro').filter((f) => f.endsWith('.css')).map((f) => readFileSync(`dist/_astro/${f}`, 'utf8')).join('\n');
+    expect(css).toMatch(/Readex Pro/);
+  });
+
+  it('global.css starts with the literal blue tokens and keeps accessibility rules', () => {
+    expect(
+      sourceCss.startsWith(
+        ':root{--blue:#2457E6;--blue-deep:#1A3FB0;--cyan:#1EC3E8;--sky:#EAF3FF;--ink:#0F1B3D;--muted:#5D6787;--card:#FFFFFF;--line:#E3E9F5;--r:20px}',
+      ),
+    ).toBe(true);
+    expect(sourceCss).toContain(':focus-visible{outline:3px solid var(--blue);outline-offset:3px}');
+    expect(sourceCss).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(sourceCss).toContain('animation:none!important;transition:none!important');
+    expect(sourceCss).toContain('.skip-link');
+    expect(sourceCss).toMatch(/\.btn-wa\{[^}]*background:var\(--cyan\);[^}]*color:var\(--ink\)/);
+    expect(sourceCss).toMatch(/\.pill-blue\{[^}]*background:var\(--blue\);[^}]*color:#fff/);
+    expect(sourceCss).toContain('.wrap{max-width:1180px;margin:0 auto;padding:0 20px}');
+  });
+
+  it('self-hosts Readex Pro locally with no Google Fonts', () => {
+    expect(builtCss).toMatch(/Readex Pro/);
+    expect(builtCss).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    expect(cssFiles.some((f) => f.endsWith('.woff2'))).toBe(true);
+  });
+
+  it('header carries the brand, four section links and the phone pill', () => {
+    const logo = $('header a.logo');
+    expect(logo.text().trim()).toBe('أنوار بيشة');
+    expect(logo.attr('href')).toBe('/');
+    const hrefs = $('header nav a').map((_, a) => decodeHref($(a).attr('href'))).get();
+    for (const expected of ['/#services', '/#work', '/#faq', '/تواصل/', 'tel:+966532406861']) {
+      expect(hrefs).toContain(expected);
+    }
+    const phone = $('header a[data-cta="call"]');
+    expect(phone.length).toBe(1);
+    expect(phone.attr('href')).toBe('tel:+966532406861');
+    expect(phone.text().trim()).toBe('0532406861');
+    expect(phone.hasClass('pill')).toBe(true);
+    expect(phone.hasClass('pill-blue')).toBe(true);
+  });
+
+  it('footer links every service plus about and contact, with the required line', () => {
+    const footer = $('footer');
+    expect(footer.length).toBe(1);
+    const hrefs = footer.find('a').map((_, a) => decodeHref($(a).attr('href'))).get();
+    const expected = [
+      '/تنظيف-مكيفات-ببيشة/',
+      '/تنظيف-كنب-ببيشة/',
+      '/مكافحة-حشرات-ببيشة/',
+      '/تنظيف-مجالس-ببيشة/',
+      '/تنظيف-منازل-ببيشة/',
+      '/تنظيف-سجاد-ببيشة/',
+      '/تنظيف-خزانات-ببيشة/',
+      '/تسليك-مجاري-ببيشة/',
+      '/جلي-رخام-ببيشة/',
+      '/تنظيف-مطابخ-ببيشة/',
+      '/تنظيف-بعد-البناء-ببيشة/',
+      '/تنظيف-ستائر-ومراتب-ببيشة/',
+      '/تنظيف-واجهات-ببيشة/',
+      '/تنظيف-المنشآت-ببيشة/',
+      '/من-نحن/',
+      '/تواصل/',
+    ];
+    for (const href of expected) expect(hrefs).toContain(href);
+    const text = footer.text().replace(/\s+/g, ' ').trim();
+    expect(text).toContain('أنوار بيشة · شركة تنظيف ببيشة · 0532406861');
+    expect(text).not.toMatch(/ضمان|مضمون|نضمن|ريال|\[؟\]/);
+  });
+
+  it('WhatsApp CTAs are safe external links with a tracked source', () => {
+    const links = $('a[data-cta="whatsapp"]');
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    links.each((_, el) => {
+      const a = $(el);
+      expect(a.attr('href')).toMatch(/^https:\/\/wa\.me\/966532406861/);
+      expect(a.attr('target')).toBe('_blank');
+      expect(a.attr('rel')).toBe('noopener noreferrer');
+      expect(a.attr('data-cta-source')).toBeTruthy();
+      expect(a.text().trim().length).toBeGreaterThan(0);
+    });
+    expect($('a[data-cta-source="action-bar"][data-cta="whatsapp"]').length).toBe(1);
+    expect($('a[data-cta-source="home"][data-cta="whatsapp"]').length).toBe(1);
+  });
+
+  it('CTA band renders the default heading and reassurance copy', () => {
+    const cta = $('.cta');
+    expect(cta.length).toBe(1);
+    expect(cta.find('h2').text().trim()).toBe('جاهزين نجيك اليوم');
+    expect(cta.find('p').first().text().trim()).toBe('أرسل صورة للمكان، ونرد عليك بالسعر.');
+    expect(cta.find('a[data-cta="whatsapp"]').attr('href')).toMatch(
+      /^https:\/\/wa\.me\/966532406861\?text=/,
+    );
+  });
+
+  it('mobile action bar uses the 2fr/1fr split with 56px targets and footer clearance', () => {
+    const bar = $('.action-bar');
+    expect(bar.length).toBe(1);
+    expect(bar.find('a[data-cta="whatsapp"]').length).toBe(1);
+    expect(bar.find('a[data-cta="call"]').length).toBe(1);
+    expect(bar.find('a[data-cta="call"]').attr('href')).toBe('tel:+966532406861');
+    expect(sourceCss).toMatch(/\.action-bar\{display:none\}/);
+    expect(sourceCss).toMatch(/@media\s*\(max-width:\s*560px\)/);
+    expect(sourceCss).toMatch(/grid-template-columns:\s*2fr\s+1fr/);
+    expect(sourceCss).toMatch(/min-height:\s*56px/);
+    expect(sourceCss).toMatch(/\.site-footer\{[^}]*padding:\s*40px 0 110px/);
+  });
+
+  it('uses at most three sparkles in the viewport and no visible placeholders', () => {
+    expect((html.match(/✦/g) ?? []).length).toBeLessThanOrEqual(3);
+    expect(html).not.toMatch(/\[؟\]/);
+  });
+});

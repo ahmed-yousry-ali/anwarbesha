@@ -1,0 +1,28 @@
+---
+import { SITE } from '../lib/site';
+
+const navLinks = [
+  { href: '/#services', label: 'الخدمات' },
+  { href: '/#work', label: 'من شغلنا' },
+  { href: '/#faq', label: 'الأسئلة' },
+  { href: '/تواصل/', label: 'تواصل' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a class="logo" href="/">{SITE.name}</a>
+      <div class="nav-links">
+        {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+      </div>
+      <a
+        class="pill pill-blue header-phone"
+        href={SITE.telHref}
+        data-cta="call"
+        data-cta-source="header"
+        aria-label={`اتصل بأنوار بيشة على ${SITE.phoneDisplay}`}
+      >{SITE.phoneDisplay}</a>
+    </nav>
+  </div>
+</header>

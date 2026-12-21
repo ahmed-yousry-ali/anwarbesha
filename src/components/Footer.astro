@@ -1,0 +1,52 @@
+---
+import { SITE } from '../lib/site';
+
+const services = [
+  { label: 'تنظيف مكيفات', href: '/تنظيف-مكيفات-ببيشة/' },
+  { label: 'تنظيف كنب', href: '/تنظيف-كنب-ببيشة/' },
+  { label: 'مكافحة حشرات', href: '/مكافحة-حشرات-ببيشة/' },
+  { label: 'تنظيف مجالس', href: '/تنظيف-مجالس-ببيشة/' },
+  { label: 'تنظيف منازل وفلل', href: '/تنظيف-منازل-ببيشة/' },
+  { label: 'تنظيف سجاد وموكيت', href: '/تنظيف-سجاد-ببيشة/' },
+  { label: 'تنظيف خزانات', href: '/تنظيف-خزانات-ببيشة/' },
+  { label: 'تسليك مجاري', href: '/تسليك-مجاري-ببيشة/' },
+  { label: 'جلي رخام وأرضيات', href: '/جلي-رخام-ببيشة/' },
+  { label: 'تنظيف مطابخ', href: '/تنظيف-مطابخ-ببيشة/' },
+  { label: 'تنظيف بعد البناء', href: '/تنظيف-بعد-البناء-ببيشة/' },
+  { label: 'تنظيف ستائر ومراتب', href: '/تنظيف-ستائر-ومراتب-ببيشة/' },
+  { label: 'تنظيف واجهات وزجاج', href: '/تنظيف-واجهات-ببيشة/' },
+  { label: 'تنظيف منشآت', href: '/تنظيف-المنشآت-ببيشة/' },
+];
+
+const siteLinks = [
+  { label: 'من نحن', href: '/من-نحن/' },
+  { label: 'تواصل', href: '/تواصل/' },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/">{SITE.name}</a>
+        <p>شركة تنظيف في {SITE.serviceAreaText}: تنظيف مكيفات، كنب ومجالس، سجاد، خزانات، ومكافحة حشرات.</p>
+        <nav class="footer-meta" aria-label="روابط سريعة">
+          {siteLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+        </nav>
+      </div>
+      <nav class="footer-services" aria-label="خدماتنا">
+        <p class="footer-title">خدماتنا</p>
+        <ul class="footer-links">
+          {
+            services.map((service) => (
+              <li>
+                <a href={service.href}>{service.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-line">{SITE.name} · شركة تنظيف ببيشة · {SITE.phoneDisplay}</p>
+  </div>
+</footer>

@@ -1,0 +1,30 @@
+---
+import WhatsAppLink from './WhatsAppLink.astro';
+
+interface Props {
+  heading?: string;
+  text?: string;
+  source: string;
+}
+
+const {
+  heading = 'جاهزين نجيك اليوم',
+  text = 'أرسل صورة للمكان، ونرد عليك بالسعر.',
+  source,
+} = Astro.props;
+---
+
+<section class="cta-band">
+  <div class="wrap">
+    <div class="cta">
+      <h2>{heading}</h2>
+      <p>{text}</p>
+      <WhatsAppLink
+        class="btn-wa"
+        label="احجز على الواتساب"
+        source={source}
+        text="السلام عليكم، أبغى أحجز موعد تنظيف."
+      />
+    </div>
+  </div>
+</section>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { localBusinessSchema } from '../lib/schema';
 ---
 
@@ -9,5 +10,8 @@ import { localBusinessSchema } from '../lib/schema';
   canonicalPath="/"
   schemas={[localBusinessSchema()]}
 >
-  <h1>أنوار بيشة</h1>
+  <div class="wrap">
+    <h1>أنوار بيشة</h1>
+  </div>
+  <CtaBand source="home" />
 </BaseLayout>

@@ -1,0 +1,9 @@
+---
+import { SITE } from '../lib/site';
+import WhatsAppLink from './WhatsAppLink.astro';
+---
+
+<div class="action-bar" role="region" aria-label="تواصل سريع">
+  <WhatsAppLink class="btn-wa bar-wa" label="واتساب" source="action-bar" />
+  <a class="bar-call" href={SITE.telHref} data-cta="call" data-cta-source="action-bar">اتصال</a>
+</div>

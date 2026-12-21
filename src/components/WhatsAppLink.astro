@@ -1,0 +1,21 @@
+---
+import { SITE, whatsappUrlWithText } from '../lib/site';
+
+interface Props {
+  class?: string;
+  label?: string;
+  source: string;
+  text?: string;
+}
+
+const { class: className, label = 'احجز على الواتساب', source, text } = Astro.props;
+const href = text ? whatsappUrlWithText(text) : SITE.whatsappUrl;
+---
+
+<a
+  class={className}
+  href={href}
+  data-cta="whatsapp"
+  data-cta-source={source}
+  target="_blank"
+  rel="noopener noreferrer">{label}</a>
