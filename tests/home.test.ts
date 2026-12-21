@@ -2,13 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { load, mainText, words } from './helpers/dist';
 
 describe('home + static pages', () => {
-  it('home has h1, keyword in first 100 words, featured AC service and valid schemas', () => {
+  it('home has h1, keyword in first 100 words, featured services and valid schemas', () => {
     const $ = load('');
     expect($('h1').length).toBe(1);
     expect(mainText('').slice(0, 800)).toContain('شركة تنظيف ببيشة');
     expect(words(mainText(''))).toBeGreaterThanOrEqual(500);
-    // في Task 6 الخدمة المميزة الموجودة حالياً هي المكيفات فقط؛ خدمات Priority تُضاف في Task 7
-    const featured = ['/تنظيف-مكيفات-ببيشة/'];
+    const featured = [
+      '/تنظيف-مكيفات-ببيشة/',
+      '/تنظيف-كنب-ببيشة/',
+      '/تنظيف-مجالس-ببيشة/',
+      '/مكافحة-حشرات-ببيشة/',
+    ];
     for (const href of featured) expect($(`main a[href="${href}"]`).length).toBeGreaterThan(0);
     const blocks = $('script[type="application/ld+json"]').map((_, el) => JSON.parse($(el).text())).get();
     expect(blocks.some((b: any) => b['@type'] === 'LocalBusiness')).toBe(true);
