@@ -198,9 +198,17 @@ describe('design system', () => {
     cards.each((_, el) => {
       expect($(el).find('p').text().trim().length).toBeLessThanOrEqual(40);
     });
-    expect($('.more-services a.svc-chip').length).toBe(10);
+    const chips = $('.more-services a.svc-chip');
+    expect(chips.length).toBe(10);
+    chips.each((_, el) => {
+      expect($(el).get(0)!.tagName).toBe('a');
+      expect(decodeHref($(el).attr('href'))).toMatch(/^\/.+\/$/);
+    });
+    expect($('.more-services button').length).toBe(0);
     expect($('.more-services').text()).not.toContain('وغير كذا عندنا');
     expect(sourceCss).toContain('.svc h3 a::after');
+    expect(sourceCss).toMatch(/\.svc h3\{[^}]*min-height:2\.8em/);
+    expect(html).toContain('M4 18h16');
 
     expect($('.work-gallery > .work-item').length).toBe(4);
     expect($('#work .work-item').length).toBe(8);

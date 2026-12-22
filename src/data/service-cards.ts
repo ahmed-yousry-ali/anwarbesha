@@ -1,4 +1,4 @@
-export type ServiceIconName = 'ac' | 'sofa' | 'majlis' | 'pest' | 'home' | 'default';
+export type ServiceIconName = 'ac' | 'sofa' | 'majlis' | 'carpet' | 'pest' | 'home' | 'default';
 
 /** Short one-line descriptions and icons for service cards. */
 export const serviceCardMeta: Record<
@@ -27,7 +27,7 @@ export const serviceCardMeta: Record<
   },
   'تنظيف-سجاد-ببيشة': {
     line: 'غسيل السجاد والموكيت',
-    icon: 'majlis',
+    icon: 'carpet',
   },
   'تنظيف-خزانات-ببيشة': {
     line: 'غسيل وتعقيم خزانات المياه',

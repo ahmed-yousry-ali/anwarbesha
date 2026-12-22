@@ -90,11 +90,11 @@ h2{font-size:clamp(26px,3.4vw,40px);line-height:1.25;font-weight:700}
 
 /* Services and work grids */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.svc{position:relative;display:flex;flex-direction:column;height:100%;border:1px solid var(--line);border-radius:var(--r);padding:20px 18px;background:var(--card);transition:border-color .2s ease,box-shadow .2s ease}
+.svc{position:relative;display:grid;grid-template-rows:auto auto 1fr;align-content:start;height:100%;border:1px solid var(--line);border-radius:var(--r);padding:20px 18px;background:var(--card);transition:border-color .2s ease,box-shadow .2s ease}
 .svc:hover,.svc:focus-within{border-color:var(--blue);box-shadow:0 10px 28px rgba(20,40,100,.08)}
 .svc-icon{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--sky);color:var(--blue);margin-bottom:12px}
 .svc-icon svg{display:block;width:24px;height:24px}
-.svc h3{font-size:18px;line-height:1.4;margin:0 0 4px}
+.svc h3{font-size:18px;line-height:1.4;margin:0 0 4px;min-height:2.8em}
 .svc h3 a{display:inline-flex;align-items:center;min-height:44px}
 .svc h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .svc:hover h3 a{color:var(--blue)}

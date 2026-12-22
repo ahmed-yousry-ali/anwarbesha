@@ -33,8 +33,19 @@ const { title, line, href, icon = 'default' } = Astro.props;
     {
       icon === 'majlis' && (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-          <rect x="5" y="5" width="14" height="14" rx="2" />
-          <path d="M9 9h6v6H9zM5 9H3M5 15H3M19 9h2M19 15h2M9 5V3M15 5V3M9 19v2M15 19v2" />
+          <path d="M4 18h16" />
+          <path d="M5 18v-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5" />
+          <path d="M8 11V8.5A1.5 1.5 0 0 1 9.5 7h5A1.5 1.5 0 0 1 16 8.5V11" />
+          <path d="M9 14h6" />
+        </svg>
+      )
+    }
+    {
+      icon === 'carpet' && (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M5 4h14v15H5z" />
+          <path d="M9 8l3-1.5L15 8l-3 1.5L9 8zM9 12.5l3-1.5 3 1.5-3 1.5-3-1.5z" />
+          <path d="M6 19v2M9 19v2M12 19v2M15 19v2M18 19v2" />
         </svg>
       )
     }
