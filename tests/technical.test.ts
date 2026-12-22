@@ -129,4 +129,13 @@ describe('llms.txt', () => {
     expect(llms).toContain('https://anwarbesha.com/تنظيف-مكيفات-ببيشة/');
     expect(llms).not.toMatch(/\[؟\]/);
   });
+
+  it('follows the llms.txt format: H1 on one line and Markdown links', () => {
+    const llms = read('dist/llms.txt').replace(/^\uFEFF/, '');
+    expect(llms).toMatch(/^# .+/m);
+    const links = llms.match(/\[[^\]\r\n]+\]\([^)\r\n]+\)/g) ?? [];
+    expect(links.length).toBeGreaterThanOrEqual(17);
+    expect(links).toContain('[تنظيف مكيفات ببيشة](https://anwarbesha.com/تنظيف-مكيفات-ببيشة/)');
+    expect(llms.trim().length).toBeGreaterThanOrEqual(50);
+  });
 });
