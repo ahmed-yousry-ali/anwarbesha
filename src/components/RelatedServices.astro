@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import ServiceCard from './ServiceCard.astro';
 import { serviceUrl } from '../lib/links';
+import { serviceCardMeta } from '../data/service-cards';
 
 interface Props {
   slugs: string[];
@@ -25,13 +26,17 @@ const related = slugs
           <h2>خدمات مرتبطة</h2>
         </div>
         <div class="grid">
-          {related.map((entry) => (
-            <ServiceCard
-              title={entry.data.h1}
-              summary={entry.data.summary}
-              href={serviceUrl(entry.data.slug)}
-            />
-          ))}
+          {related.map((entry) => {
+            const meta = serviceCardMeta[entry.data.slug];
+            return (
+              <ServiceCard
+                title={entry.data.h1}
+                line={meta?.line ?? 'خدمة تنظيف في بيشة'}
+                icon={meta?.icon ?? 'default'}
+                href={serviceUrl(entry.data.slug)}
+              />
+            );
+          })}
         </div>
       </div>
     </section>

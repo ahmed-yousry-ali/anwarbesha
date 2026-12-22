@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import AboutPanel from '../components/AboutPanel.astro';
 import WorkSection from '../components/WorkSection.astro';
 import BookingSteps from '../components/BookingSteps.astro';
 import FaqList from '../components/FaqList.astro';
@@ -13,10 +12,14 @@ import { serviceUrl } from '../lib/links';
 import { SITE } from '../lib/site';
 import { homeHero } from '../data/site-media';
 import { workItems } from '../data/work';
+import { serviceCardMeta, serviceChipLabels } from '../data/service-cards';
 
 const services = await getCollection('services');
 const featuredServices = services
   .filter((entry) => entry.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+const otherServices = services
+  .filter((entry) => !entry.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
 
 const homeFaqs = [
@@ -25,7 +28,7 @@ const homeFaqs = [
     a: 'يكفي أحد يفتح لنا ويورينا المكان. ما يحتاج تكون جنبنا طول الوقت.',
   },
   {
-    q: 'بيطلع وسخ على الأثاث؟',
+    q: 'يطلع وسخ على الأثاث؟',
     a: 'لا. نغطي الجدار والأرض والأثاث القريب قبل ما نبدأ، ونرتب المكان بعد الشغل.',
   },
   {
@@ -40,16 +43,16 @@ const homeFaqs = [
 
 const bookingSteps = [
   {
-    title: 'أرسل على واتساب نوع الخدمة والحي وصورة المكان',
-    text: 'أرسل نوع الخدمة والحي وصورة للمكان إن أمكن.',
+    title: 'أرسل على واتساب',
+    text: 'اكتب نوع الخدمة والحي، وصورة المكان إن أمكن.',
   },
   {
-    title: 'نرد عليك بالسعر والموعد قبل الزيارة',
-    text: 'نوضح لك السعر والموعد قبل ما يجي الفريق.',
+    title: 'نرد عليك بالسعر',
+    text: 'ونتفق على الموعد قبل الزيارة.',
   },
   {
-    title: 'الفريق يجي في الوقت المتفق عليه وينفذ الشغل',
-    text: 'نجيك في الوقت المتفق عليه وننفذ الشغل المتفق عليه.',
+    title: 'الفريق يجي في الموعد',
+    text: 'ننفّذ الشغل ونرتب المكان بعدنا.',
   },
 ];
 ---
@@ -65,12 +68,10 @@ const bookingSteps = [
   <section class="home-answer">
     <div class="wrap">
       <p class="answer">
-        أنوار بيشة شركة تنظيف ببيشة تخدم البيوت والمنشآت في المدينة والمراكز التابعة لها، وتشمل خدماتها تنظيف المكيفات والكنب والمجالس والمنازل ومكافحة الحشرات. أرسل لنا نوع الخدمة والحي على الواتساب أو اتصل على {SITE.phoneDisplay}، ونرد عليك بالسعر والموعد.
+        أنوار بيشة شركة تنظيف ببيشة تخدم البيوت والمنشآت في المدينة والمراكز التابعة لها: مكيفات، كنب، مجالس، منازل، ومكافحة حشرات. أرسل نوع الخدمة والحي على الواتساب أو اتصل على {SITE.phoneDisplay}.
       </p>
     </div>
   </section>
-
-  <AboutPanel />
 
   <section id="services">
     <div class="wrap">
@@ -80,20 +81,36 @@ const bookingSteps = [
       </div>
       <div class="grid">
         {
-          featuredServices.map((entry) => (
-            <ServiceCard
-              title={entry.data.h1}
-              summary={entry.data.summary}
-              href={serviceUrl(entry.data.slug)}
-            />
-          ))
+          featuredServices.map((entry) => {
+            const meta = serviceCardMeta[entry.data.slug];
+            return (
+              <ServiceCard
+                title={entry.data.h1}
+                line={meta?.line ?? 'خدمة تنظيف في بيشة'}
+                icon={meta?.icon ?? 'default'}
+                href={serviceUrl(entry.data.slug)}
+              />
+            );
+          })
         }
       </div>
-      <p class="more-services">
-        وغير كذا عندنا <a href="/تنظيف-منازل-ببيشة/">تنظيف منازل ببيشة</a> للفلل والشقق والاستراحات، و<a href="/تنظيف-سجاد-ببيشة/">غسيل سجاد وموكيت</a>، و<a href="/تنظيف-خزانات-ببيشة/">نظافة خزانات المياه</a>، و<a href="/تسليك-مجاري-ببيشة/">تسليك مجاري</a>، و<a href="/جلي-رخام-ببيشة/">جلي رخام وأرضيات</a>، و<a href="/تنظيف-مطابخ-ببيشة/">تنظيف مطابخ</a>، و<a href="/تنظيف-بعد-البناء-ببيشة/">تنظيف بعد البناء</a>، و<a href="/تنظيف-ستائر-ومراتب-ببيشة/">تنظيف ستائر ومراتب</a>، و<a href="/تنظيف-واجهات-ببيشة/">تنظيف واجهات</a>، و<a href="/تنظيف-المنشآت-ببيشة/">تنظيف منشآت وشركات</a>. وإذا ما عرفت وش تحتاج، <a href="/تواصل/">تواصل معنا</a> ونساعدك تختار.
-      </p>
+      <div class="more-services">
+        <p class="more-services-title">خدمات أخرى</p>
+        <div class="more-services-grid">
+          {
+            otherServices.map((entry) => (
+              <a class="svc-chip" href={serviceUrl(entry.data.slug)}>
+                {serviceChipLabels[entry.data.slug] ?? entry.data.h1}
+              </a>
+            ))
+          }
+        </div>
+        <p class="more-help">ما عرفت وش تحتاج؟ <a href="/تواصل/">تواصل معنا</a></p>
+      </div>
     </div>
   </section>
+
+  <WorkSection items={workItems} />
 
   <section class="why">
     <div class="wrap">
@@ -123,13 +140,10 @@ const bookingSteps = [
         <h2>مناطق الخدمة</h2>
       </div>
       <div class="areas-text">
-        <p>نشتغل في <strong>بيشة والمراكز التابعة لها</strong>، ونخدم البيوت والفلل والشقق والاستراحات والمنشآت داخل المدينة والمراكز. إذا كنت في حي داخل بيشة أو في أحد المراكز، أرسل لنا اسم المكان على الواتساب قبل الحجز عشان نأكد لك إمكانية الموعد.</p>
-        <p>ما نحتاج عنوان شارع دقيق في الرسالة الأولى؛ يكفي اسم الحي أو المركز ووصف بسيط للمكان. وإذا ما كنت متأكد إذا منطقتك ضمن نطاق الخدمة، راسلنا على الواتساب ونقول لك بصراحة إذا نوصل لمكانك أو لا. وإذا عندك أكثر من خدمة، <a href="/تواصل/">تواصل معنا</a> وننسق لك على ترتيبها.</p>
+        <p>نشتغل في <strong>بيشة والمراكز التابعة لها</strong>، ونخدم البيوت والفلل والشقق والاستراحات والمنشآت. أرسل اسم الحي أو المركز على الواتساب ونأكد لك إمكانية الموعد، وإذا عندك أكثر من خدمة <a href="/تواصل/">تواصل معنا</a> وننسقها لك.</p>
       </div>
     </div>
   </section>
-
-  <WorkSection items={workItems} />
 
   <BookingSteps heading="كيف تطلب خدمتك؟" steps={bookingSteps} />
 
@@ -151,15 +165,47 @@ const bookingSteps = [
     color: var(--ink);
   }
   .more-services {
-    margin-top: 24px;
-    color: var(--muted);
-    line-height: 1.9;
+    margin-top: 26px;
+    text-align: center;
   }
-  .more-services a,
-  .areas-text a {
+  .more-services-title {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .more-services-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .svc-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  .svc-chip:hover {
+    border-color: var(--blue);
+    background: var(--sky);
     color: var(--blue);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  }
+  .more-help {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .more-help a {
+    color: var(--blue);
+    font-weight: 700;
   }
   .why-grid {
     display: grid;
@@ -183,14 +229,17 @@ const bookingSteps = [
   .areas-text {
     max-width: 780px;
     margin: 0 auto;
-    display: grid;
-    gap: 14px;
   }
   .areas-text p {
     color: var(--muted);
   }
   .areas-text strong {
     color: var(--ink);
+  }
+  .areas-text a {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   @media (max-width: 900px) {
     .why-grid {

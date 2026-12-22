@@ -1,8 +1,7 @@
 ---
 import { getImage as optimizeImage } from 'astro:assets';
-import MediaFrame from './MediaFrame.astro';
+import WorkCard from './WorkCard.astro';
 import { getImage as getMedia, hasImage } from '../lib/media';
-import { formatWorkDate } from '../lib/work';
 import type { WorkItem } from '../data/work';
 
 interface Props {
@@ -34,52 +33,96 @@ const prepared = await Promise.all(
   }),
 );
 
-const mediaUrl = (key: string) =>
-  `/media/${key.split('/').map((part) => encodeURIComponent(part)).join('/')}`;
+const initial = prepared.slice(0, 4);
+const more = prepared.slice(4);
+const hasVideos = prepared.some((entry) => entry.item.type === 'video');
 ---
 
 {
   prepared.length > 0 && (
-    <div class="reels work-gallery">
-      {prepared.map(({ item, posterSrc, width, height }) => (
-        <figure class="work-item">
-          {item.type === 'image' ? (
-            <MediaFrame
-              image={{ key: item.key, alt: item.alt }}
-              purpose={item.caption || item.alt}
-              class="work-media"
-            />
-          ) : posterSrc ? (
-            <video
-              class="work-media"
-              controls
-              preload="none"
-              poster={posterSrc}
-              width={width}
-              height={height}
-              playsinline
-              aria-label={item.alt}
-            >
-              <source src={mediaUrl(item.key)} type="video/mp4" />
-              {item.captions && (
-                <track
-                  kind="captions"
-                  srclang="ar"
-                  label="عربي"
-                  src={mediaUrl(item.captions)}
-                />
-              )}
-            </video>
-          ) : preview ? (
-            <div class="ph" data-placeholder role="img" aria-label={item.alt}>
-              <b>{item.caption}</b>
-            </div>
-          ) : null}
-          <figcaption class="reel-cap">
-            {[item.caption, item.neighbourhood, formatWorkDate(item.date)].filter(Boolean).join(' · ')}
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <>
+      <div class="reels work-gallery">
+        {initial.map(({ item, posterSrc, width, height }) => (
+          <WorkCard item={item} posterSrc={posterSrc} width={width} height={height} />
+        ))}
+      </div>
+      {more.length > 0 && (
+        <details class="work-more">
+          <summary class="more-toggle">
+            <span class="more-closed">شوف المزيد</span>
+            <span class="more-open">عرض أقل</span>
+          </summary>
+          <div class="reels work-gallery-more">
+            {more.map(({ item, posterSrc, width, height }) => (
+              <WorkCard item={item} posterSrc={posterSrc} width={width} height={height} />
+            ))}
+          </div>
+        </details>
+      )}
+      {hasVideos && (
+        <script is:inline data-work-player>
+          (function () {
+            document.addEventListener('click', function (event) {
+              var target = event.target;
+              var play = target && target.closest ? target.closest('.work-play') : null;
+              if (!play) return;
+              var frame = play.closest('.work-frame');
+              var video = frame && frame.querySelector('video');
+              if (!video || typeof video.play !== 'function') return;
+              event.preventDefault();
+              var all = document.querySelectorAll('.work-frame video');
+              for (var i = 0; i < all.length; i++) {
+                if (all[i] !== video && !all[i].paused) all[i].pause();
+              }
+              video.controls = true;
+              video.addEventListener('play', function () {
+                frame.classList.add('is-playing');
+              }, { once: true });
+              var attempt = video.play();
+              if (attempt && attempt.catch) attempt.catch(function () {});
+            });
+          })();
+        </script>
+      )}
+    </>
   )
 }
+
+<style>
+  .work-more {
+    margin-top: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+  }
+  .work-more > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .work-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .work-more > summary:hover {
+    background: var(--blue-deep);
+  }
+  .work-more[open] > summary .more-closed,
+  .work-more:not([open]) > summary .more-open {
+    display: none;
+  }
+  .work-more .reels {
+    margin-top: 22px;
+  }
+</style>

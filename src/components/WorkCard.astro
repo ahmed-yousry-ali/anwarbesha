@@ -1,0 +1,120 @@
+---
+import MediaFrame from './MediaFrame.astro';
+import { formatWorkDate } from '../lib/work';
+import type { WorkItem } from '../data/work';
+
+interface Props {
+  item: WorkItem;
+  posterSrc?: string;
+  width?: number;
+  height?: number;
+}
+
+const { item, posterSrc, width, height } = Astro.props;
+
+const mediaUrl = (key: string) =>
+  `/media/${key.split('/').map((part) => encodeURIComponent(part)).join('/')}`;
+const videoUrl = item.type === 'video' ? mediaUrl(item.key) : '';
+---
+
+<figure class="work-item">
+  {
+    item.type === 'image' ? (
+      <MediaFrame
+        image={{ key: item.key, alt: item.alt }}
+        purpose={item.caption || item.alt}
+        class="work-media"
+      />
+    ) : posterSrc ? (
+      <div class="work-frame">
+        <video
+          class="work-media"
+          preload="none"
+          poster={posterSrc}
+          width={width}
+          height={height}
+          playsinline
+          aria-label={item.alt}
+        >
+          <source src={videoUrl} type="video/mp4" />
+          {item.captions && (
+            <track
+              kind="captions"
+              srclang="ar"
+              label="عربي"
+              src={mediaUrl(item.captions)}
+            />
+          )}
+        </video>
+        <a
+          class="work-play"
+          href={videoUrl}
+          aria-label={`تشغيل الفيديو: ${item.caption || item.alt}`}
+        >
+          <span class="work-play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    ) : null
+  }
+  <figcaption class="reel-cap">
+    {[item.caption, item.neighbourhood, formatWorkDate(item.date)].filter(Boolean).join(' · ')}
+  </figcaption>
+</figure>
+
+<style>
+  .work-frame {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .work-media {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9/14;
+    object-fit: cover;
+    border-radius: 22px;
+  }
+  .work-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(15, 27, 61, 0) 55%, rgba(15, 27, 61, 0.26));
+    transition: background-color 0.2s ease;
+  }
+  .work-play-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--blue);
+    box-shadow: 0 10px 26px rgba(15, 27, 61, 0.28);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .work-play:hover .work-play-icon,
+  .work-play:focus-visible .work-play-icon {
+    background: var(--cyan);
+    color: var(--ink);
+    transform: scale(1.06);
+  }
+  .work-frame.is-playing .work-play {
+    display: none;
+  }
+  @media (max-width: 560px) {
+    .work-play-icon {
+      width: 50px;
+      height: 50px;
+    }
+  }
+</style>

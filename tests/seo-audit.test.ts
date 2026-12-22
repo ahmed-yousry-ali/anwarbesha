@@ -336,19 +336,29 @@ describe('SEO audit: JSON-LD', () => {
 });
 
 describe('SEO audit: analytics default build', () => {
-  it('ships zero executable JavaScript in the default build (only JSON-LD data blocks)', () => {
+  it('ships no executable JavaScript except JSON-LD and the home video play handler', () => {
     for (const file of allHtmlFiles) {
       const html = readFileSync(file, 'utf8');
       const $ = cheerio.load(html);
       $('script').each((_, el) => {
-        expect($(el).attr('type'), `${file} non-JSON-LD script in default build`).toBe(
-          'application/ld+json',
-        );
+        const type = $(el).attr('type');
+        const isWorkPlayer = $(el).attr('data-work-player') !== undefined;
+        if (isWorkPlayer) {
+          expect(file, `${file} video handler must only ship on the home page`).toBe(
+            'dist/index.html',
+          );
+        }
+        expect(
+          type === 'application/ld+json' || isWorkPlayer,
+          `${file} unexpected executable script in default build`,
+        ).toBe(true);
       });
       expect(html, `${file} analytics leak`).not.toMatch(
         /googletagmanager\.com|gtag\(|google-analytics\.com/,
       );
     }
+    const home = cheerio.load(readFileSync('dist/index.html', 'utf8'));
+    expect(home('script[data-work-player]').length).toBe(1);
   });
 });
 

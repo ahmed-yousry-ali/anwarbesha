@@ -184,6 +184,46 @@ describe('design system', () => {
     expect(hasVisibleWorkItems([image], true, () => false)).toBe(true);
   });
 
+  it('home puts proof after services, trims repeated copy and uses short tappable cards', () => {
+    const servicesIdx = html.indexOf('id="services"');
+    const workIdx = html.indexOf('id="work"');
+    const whyIdx = html.indexOf('class="why"');
+    expect(servicesIdx).toBeGreaterThan(-1);
+    expect(workIdx).toBeGreaterThan(servicesIdx);
+    expect(whyIdx).toBeGreaterThan(workIdx);
+
+    const cards = $('#services .grid .svc');
+    expect(cards.length).toBe(4);
+    expect($('#services .svc-icon svg').length).toBe(4);
+    cards.each((_, el) => {
+      expect($(el).find('p').text().trim().length).toBeLessThanOrEqual(40);
+    });
+    expect($('.more-services a.svc-chip').length).toBe(10);
+    expect($('.more-services').text()).not.toContain('وغير كذا عندنا');
+    expect(sourceCss).toContain('.svc h3 a::after');
+
+    expect($('.work-gallery > .work-item').length).toBe(4);
+    expect($('#work .work-item').length).toBe(8);
+    expect($('details.work-more summary').text()).toContain('شوف المزيد');
+    expect($('#work video[controls]').length).toBe(0);
+    expect($('#work .work-play').length).toBe(8);
+    expect($('script[data-work-player]').length).toBe(1);
+
+    expect($('.about-section').length).toBe(0);
+    expect($('#faq').text()).toContain('يطلع وسخ على الأثاث؟');
+    expect(html).not.toContain('بيطلع وسخ');
+
+    expect(sourceCss).toMatch(/\.blobwrap\{[^}]*max-width:340px/);
+    expect(sourceCss).not.toMatch(/\.blobwrap\{[^}]*order:-1/);
+
+    const steps = $('#book .step');
+    expect(steps.length).toBe(3);
+    expect(steps.eq(0).find('h3').text().trim()).toBe('أرسل على واتساب');
+    steps.each((_, el) => {
+      expect($(el).find('h3').text().trim()).not.toBe($(el).find('p').text().trim());
+    });
+  });
+
   it('formats work dates with Arabic month names so RTL does not reverse ISO dates', () => {
     expect(formatWorkDate('2025-01-04')).toBe('4 يناير 2025');
     expect(formatWorkDate('2024-11-15')).toBe('15 نوفمبر 2024');
