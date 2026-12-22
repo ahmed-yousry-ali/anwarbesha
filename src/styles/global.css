@@ -18,6 +18,8 @@ a{color:inherit;text-decoration:none}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.4;text-align:center;transition:background-color .2s ease,color .2s ease}
 .pill-blue{background:var(--blue);color:#fff}
 .pill-blue:hover{background:var(--blue-deep)}
+.pill-outline{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.pill-outline:hover{background:var(--sky)}
 .btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:999px;font-weight:700;font-size:16px;line-height:1.4;text-align:center;background:var(--cyan);color:var(--ink);transition:background-color .2s ease,color .2s ease}
 .btn-wa:hover{background:#3fcdea}
 
@@ -71,7 +73,9 @@ h2{font-size:clamp(26px,3.4vw,40px);line-height:1.25;font-weight:700}
 .spark{position:absolute;color:var(--cyan);font-size:24px;line-height:1}
 .chip{position:absolute;bottom:8%;right:0;background:#fff;box-shadow:0 10px 30px rgba(20,40,100,.15);border-radius:16px;padding:10px 14px;font-size:13px}
 .chip b{display:block;font-size:15px}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr);gap:32px;align-items:center;padding:24px 0 48px}
+.hero-section{padding:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr);gap:32px;align-items:center;padding:16px 0 28px}
+.h1-line{display:block}
 
 /* About panel */
 .about{background:var(--blue);color:#fff;border-radius:32px;display:grid;grid-template-columns:1fr 1.1fr;gap:30px;padding:40px;align-items:center}
@@ -124,7 +128,7 @@ details p{color:var(--muted);margin-top:8px}
 
 @media (max-width:900px){
   .hero,.about{grid-template-columns:1fr}
-  .hero{gap:14px;padding:8px 0 32px}
+  .hero{gap:14px;padding:8px 0 18px}
   .blobwrap{width:52%;max-width:230px;margin:0 auto}
   .grid,.reels{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr}

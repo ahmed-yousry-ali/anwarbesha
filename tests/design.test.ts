@@ -216,6 +216,14 @@ describe('design system', () => {
     expect(sourceCss).toMatch(/\.blobwrap\{[^}]*max-width:340px/);
     expect(sourceCss).not.toMatch(/\.blobwrap\{[^}]*order:-1/);
 
+    expect($('h1').text().replace(/\s+/g, ' ').trim()).toBe('شركة تنظيف ببيشة تثق فيها');
+    expect($('.hero .badge').length).toBe(0);
+    expect($('.hero .actions a[href="#services"]').attr('class')).toContain('pill-outline');
+    expect($('.hero .actions a[data-cta="whatsapp"]').attr('class')).toContain('btn-wa');
+    expect(sourceCss).toContain('.pill-outline{');
+    expect(sourceCss).toContain('.hero-section{padding:0}');
+    expect($('.home-answer .answer').text().trim().length).toBeLessThanOrEqual(120);
+
     const steps = $('#book .step');
     expect(steps.length).toBe(3);
     expect(steps.eq(0).find('h3').text().trim()).toBe('أرسل على واتساب');
