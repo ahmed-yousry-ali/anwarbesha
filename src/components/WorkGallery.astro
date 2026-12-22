@@ -2,6 +2,7 @@
 import { getImage as optimizeImage } from 'astro:assets';
 import MediaFrame from './MediaFrame.astro';
 import { getImage as getMedia, hasImage } from '../lib/media';
+import { formatWorkDate } from '../lib/work';
 import type { WorkItem } from '../data/work';
 
 interface Props {
@@ -75,7 +76,7 @@ const mediaUrl = (key: string) =>
             </div>
           ) : null}
           <figcaption class="reel-cap">
-            {[item.caption, item.neighbourhood, item.date].filter(Boolean).join(' · ')}
+            {[item.caption, item.neighbourhood, formatWorkDate(item.date)].filter(Boolean).join(' · ')}
           </figcaption>
         </figure>
       ))}

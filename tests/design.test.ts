@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as cheerio from 'cheerio';
 import type { WorkItem } from '../src/data/work';
-import { hasVisibleWorkItems, workSectionCopy } from '../src/lib/work';
+import { formatWorkDate, hasVisibleWorkItems, workSectionCopy } from '../src/lib/work';
 
 const lum = (hex: string) => {
   const [r, g, b] = hex.match(/\w\w/g)!.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -71,20 +71,23 @@ describe('design system', () => {
     expect(cssFiles.some((f) => f.endsWith('.woff2'))).toBe(true);
   });
 
-  it('header carries the brand, section links and the phone pill, without a dead /#work link', () => {
+  it('header carries the brand, section links and the phone pill, with a live /#work link when work media exists', () => {
     const logo = $('header a.logo');
     expect(logo.text().trim()).toBe('أنوار بيشة');
     expect(logo.attr('href')).toBe('/');
     const hrefs = $('header nav a').map((_, a) => decodeHref($(a).attr('href'))).get();
-    for (const expected of ['/#services', '/#faq', '/تواصل/', 'tel:+966532406861']) {
+    for (const expected of ['/#services', '/#work', '/#faq', '/تواصل/', 'tel:+966532406861']) {
       expect(hrefs).toContain(expected);
     }
-    expect(hrefs).not.toContain('/#work');
-    expect($('header nav').text()).not.toContain('من شغلنا');
-    // Empty production workItems means WorkSection renders nothing, so no page may link to /#work.
+    expect($('header nav').text()).toContain('من شغلنا');
+    const home = cheerio.load(readFileSync('dist/index.html', 'utf8'));
+    expect(home('#work').length).toBe(1);
+    expect(home('#work video, #work img').length).toBeGreaterThan(0);
     for (const file of walkHtml('dist')) {
       const page = readFileSync(file, 'utf8');
-      expect(page, `${file} dead work link`).not.toContain('href="/#work"');
+      if (page.includes('href="/#work"')) {
+        expect(home('#work').length, `${file} work link target`).toBe(1);
+      }
     }
     const phone = $('header a[data-cta="call"]');
     expect(phone.length).toBe(1);
@@ -179,6 +182,14 @@ describe('design system', () => {
     expect(hasVisibleWorkItems([{ ...image, key: 'missing.webp' }], false, available)).toBe(false);
     expect(hasVisibleWorkItems([{ ...video, poster: { key: 'missing.webp', alt: 'x' } }], false, available)).toBe(false);
     expect(hasVisibleWorkItems([image], true, () => false)).toBe(true);
+  });
+
+  it('formats work dates with Arabic month names so RTL does not reverse ISO dates', () => {
+    expect(formatWorkDate('2025-01-04')).toBe('4 يناير 2025');
+    expect(formatWorkDate('2024-11-15')).toBe('15 نوفمبر 2024');
+    expect(formatWorkDate('2024-12-31')).toBe('31 ديسمبر 2024');
+    expect(formatWorkDate('d')).toBe('d');
+    expect(formatWorkDate('2025-02-30')).toBe('2025-02-30');
   });
 
   it('mobile action bar uses the 2fr/1fr split with 56px targets and footer clearance', () => {

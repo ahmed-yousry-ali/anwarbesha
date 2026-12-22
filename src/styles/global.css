@@ -24,8 +24,9 @@ a{color:inherit;text-decoration:none}
 /* Header */
 .site-header{background:#fff;position:relative;z-index:20}
 .site-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 24px;padding:14px 0}
-.logo{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:21px;line-height:1.3;color:var(--blue);white-space:nowrap}
+.logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:21px;line-height:1.3;color:var(--blue);white-space:nowrap}
 .logo img{display:block;height:44px;width:auto}
+.logo-word{font-weight:700;font-size:21px;line-height:1.3;color:var(--blue)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .nav-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px;font-size:15px;color:var(--muted)}
 .nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;border-radius:8px}

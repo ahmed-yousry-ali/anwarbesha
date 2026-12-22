@@ -41,16 +41,17 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 
 ## Brand Commitments
 
-- Name: أنوار بيشة (Anwar Besha). A logo exists; file not yet collected.
+- Name: أنوار بيشة (Anwar Besha). Logo cropped from the company's official TikTok poster (#219) in the user-provided archive (2026-12-22); saved as `src/assets/logo.webp` and recorded in `docs/media/PROVENANCE.md`.
 - Visual direction (chosen 2026-11-29): the cleaning-category standard, played straight and executed at full craft. The user picked it over distinctive directions after seeing both. References that set the craft bar: "Super Cleaners" (dribbble.com/shots/23655045) for the look, "BlueSpring" (dribbble.com/shots/26149922) for local-SEO sections and video-led proof. Main site design: `index.html` (the only direction; the green alternative was removed 2026-12-21).
 - No stock photos of models: every person and job image is real footage from the company.
 - Voice: Modern Standard Arabic softened with light Saudi words (وش، كذا، زين، يبغى، الحين); never Egyptian forms. First person plural, from the team. Specific over impressive; no "أفضل شركة" superlatives or generic AI phrasing.
 
 ## Evidence on Hand
 
-- Real job photos and videos: promised by the owner, not yet received.
+- Real job videos: user-provided archive of the company's official TikTok page (`ggg1212134`), downloaded 2026-12-22 (222 files: 211 videos, 11 images; source folder `tiktok-ggg1212134/tiktok/ggg1212134`, originals untouched). Selected media is documented in `docs/media/PROVENANCE.md`: logo, hero image, four of the five priority service images (AC, sofa, majlis, home cleaning), and 8 short muted work videos with posters and Arabic WebVTT captions.
+- Logo: cropped from TikTok poster #219 (only the circular emblem; the poster's unrelated text is not used) and saved as `src/assets/logo.webp`.
+- Pest control media: no pest-control footage or captions found in the 222-file TikTok archive; the pest-control service image (`صورة-مكافحة-حشرات-بيشة.webp`) is still missing and `npm run launch-check` blocks on it.
 - Years of experience: known to the owner, number not yet supplied.
-- Logo: exists, file not yet received.
 - Rewritten AC cleaning article: `../anwarbesha.com-audit/content/تنظيف-مكيفات-ببيشة.md`.
 - No guarantee is offered (confirmed 2026-11-30): never claim one anywhere.
 - Street address and opening hours: being asked from the owner; omit until confirmed.
