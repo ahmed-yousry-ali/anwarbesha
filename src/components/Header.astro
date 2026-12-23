@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import { SITE } from '../lib/site';
 import { hasImage } from '../lib/media';
 import { hasVisibleWorkItems } from '../lib/work';
@@ -22,6 +23,11 @@ const logoModules = import.meta.glob<{ default: ImageMetadata }>(
 const logo = Object.entries(logoModules)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, mod]) => mod.default)[0];
+// The header renders the logo at 44px CSS height; 88px covers 2x displays
+// without shipping the 512px source file to every page.
+const optimizedLogo = logo
+  ? await getImage({ src: logo, width: 88, height: 88, format: 'webp', quality: 82 })
+  : undefined;
 ---
 
 <header class="site-header">
@@ -32,10 +38,10 @@ const logo = Object.entries(logoModules)
           logo ? (
             <>
               <img
-                src={logo.src}
+                src={optimizedLogo?.src ?? logo.src}
                 alt={SITE.name}
-                width={logo.width || 160}
-                height={logo.height || 44}
+                width={88}
+                height={88}
                 loading="eager"
                 decoding="async"
               />

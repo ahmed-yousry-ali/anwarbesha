@@ -68,7 +68,11 @@ describe('design system', () => {
   it('self-hosts Readex Pro locally with no Google Fonts', () => {
     expect(builtCss).toMatch(/Readex Pro/);
     expect(builtCss).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    expect(cssFiles.some((f) => f.endsWith('.woff2'))).toBe(true);
+    expect(existsSync('dist/fonts/readex-pro-arabic.woff2')).toBe(true);
+    expect(existsSync('dist/fonts/readex-pro-latin.woff2')).toBe(true);
+    expect(html).toContain('href="/fonts/readex-pro-arabic.woff2" as="font"');
+    expect(html).toContain('href="/fonts/readex-pro-latin.woff2" as="font"');
+    expect(builtCss).toMatch(/font-display:\s*optional/);
   });
 
   it('header carries the brand, section links and the phone pill, with a live /#work link when work media exists', () => {

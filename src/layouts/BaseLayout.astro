@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/readex-pro';
 import '../styles/global.css';
 import { SITE, canonicalUrl } from '../lib/site';
 import { localBusinessSchema, type JsonObject } from '../lib/schema';
@@ -46,6 +45,8 @@ const pageSchemas: JsonObject[] = [
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/readex-pro-arabic.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />

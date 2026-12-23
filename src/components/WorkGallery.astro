@@ -21,8 +21,19 @@ const prepared = await Promise.all(
   visibleItems.map(async (item) => {
     if (item.type === 'video' && item.poster && hasImage(item.poster.key)) {
       const meta = getMedia(item.poster.key);
-      const poster = await optimizeImage({ src: meta, width: 720, format: 'webp' });
-      return { item, posterSrc: poster.src as string | undefined, width: meta.width as number | undefined, height: meta.height as number | undefined };
+      const posterWidth = 420;
+      const poster = await optimizeImage({
+        src: meta,
+        width: posterWidth,
+        format: 'webp',
+        quality: 68,
+      });
+      return {
+        item,
+        posterSrc: poster.src as string | undefined,
+        width: posterWidth,
+        height: Math.round((Number(meta.height) / Number(meta.width)) * posterWidth),
+      };
     }
     return {
       item,

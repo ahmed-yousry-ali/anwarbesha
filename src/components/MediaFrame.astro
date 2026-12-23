@@ -7,9 +7,16 @@ interface Props {
   purpose: string;
   priority?: boolean;
   class?: string;
+  sizes?: string;
 }
 
-const { image, purpose, priority = false, class: className } = Astro.props;
+const {
+  image,
+  purpose,
+  priority = false,
+  class: className,
+  sizes = '(max-width: 900px) 90vw, 560px',
+} = Astro.props;
 const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
 const metadata = image && hasImage(image.key) ? getImage(image.key) : undefined;
 ---
@@ -20,7 +27,7 @@ const metadata = image && hasImage(image.key) ? getImage(image.key) : undefined;
       src={metadata}
       alt={image.alt}
       widths={[480, 800, 1200]}
-      sizes="(max-width: 900px) 90vw, 560px"
+      sizes={sizes}
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : undefined}
       class={className}
