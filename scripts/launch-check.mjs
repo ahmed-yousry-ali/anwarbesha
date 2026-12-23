@@ -2,10 +2,13 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// Top services that must ship with a real image. Pest control is optional
+// until the owner can supply a real photo of that work (no stock/placeholder
+// image is allowed); if an image key is later declared it is still validated.
 const TOP_SERVICES = [
   { file: 'ac-cleaning.md', label: 'تنظيف مكيفات' },
   { file: 'sofa-cleaning.md', label: 'تنظيف كنب' },
-  { file: 'pest-control.md', label: 'مكافحة حشرات' },
+  { file: 'pest-control.md', label: 'مكافحة حشرات', imageOptional: true },
   { file: 'majlis-cleaning.md', label: 'تنظيف مجالس' },
   { file: 'home-cleaning.md', label: 'تنظيف منازل' },
 ];
@@ -347,7 +350,7 @@ export function checkRepo(root = process.cwd()) {
     const key = parseServiceImageKey(markdown);
     const top = topByFile.get(name);
     if (!key) {
-      if (top) {
+      if (top && !top.imageOptional) {
         missingServiceImages.push(`${top.label} (${name}): لا يوجد image.key في الواجهة`);
       }
       continue;

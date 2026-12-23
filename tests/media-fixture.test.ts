@@ -72,11 +72,14 @@ beforeAll(async () => {
   const serviceKeys = SERVICE_FILES.map((file) =>
     parseServiceImageKey(readFileSync(join(fixtureRoot, 'src/content/services', file), 'utf8')),
   );
-  if (!heroKey || serviceKeys.some((key) => !key)) {
+  // Pest control legitimately has no image (no real photo available yet);
+  // the other four priority services must have keys.
+  const presentKeys = serviceKeys.filter((key): key is string => Boolean(key));
+  if (!heroKey || presentKeys.length < 4) {
     throw new Error('Fixture setup failed: image keys missing from copied sources');
   }
-  const keys = serviceKeys as string[];
-  const posterKey = keys[3];
+  const keys = presentKeys;
+  const posterKey = keys[2];
   const galleryKey = keys[1];
   const videoKey = 'videos/تجربة-تنظيف-مجلس.mp4';
 
@@ -197,8 +200,8 @@ describe('fixture build with real image files (temp dir only)', () => {
         }
       });
     }
-    // 18 pages x logo + hero + 5 priority service images + 1 gallery image.
-    expect(imgCount).toBeGreaterThanOrEqual(25);
+    // 18 pages x logo + hero + 4 required priority service images (pest control is optional) + 1 gallery image.
+    expect(imgCount).toBeGreaterThanOrEqual(24);
 
     const home = cheerio.load(readFileSync(join(fixtureRoot, 'dist/index.html'), 'utf8'));
     expect(home('header a.logo img').length).toBe(1);
@@ -228,7 +231,6 @@ describe('fixture build with real image files (temp dir only)', () => {
     for (const slug of [
       'تنظيف-مكيفات-ببيشة',
       'تنظيف-كنب-ببيشة',
-      'مكافحة-حشرات-ببيشة',
       'تنظيف-مجالس-ببيشة',
       'تنظيف-منازل-ببيشة',
     ]) {
@@ -236,6 +238,10 @@ describe('fixture build with real image files (temp dir only)', () => {
       expect($('.service-media img').length, `${slug} service image`).toBe(1);
       expect($('.service-media img').attr('alt')?.length ?? 0).toBeGreaterThan(0);
     }
+    const pest = cheerio.load(
+      readFileSync(join(fixtureRoot, 'dist', 'مكافحة-حشرات-ببيشة', 'index.html'), 'utf8'),
+    );
+    expect(pest('.service-media').length, 'pest control renders without an image').toBe(0);
 
     for (const file of pages) {
       const html = readFileSync(file, 'utf8');

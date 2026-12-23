@@ -23,9 +23,8 @@ related:
   - "تنظيف-منازل-ببيشة"
   - "تنظيف-مكيفات-ببيشة"
   - "تنظيف-كنب-ببيشة"
-image:
-  key: "صورة-مكافحة-حشرات-بيشة.webp"
-  alt: "فني أنوار بيشة أثناء معالجة مكافحة الحشرات في بيت ببيشة"
+# No image yet: the owner has no real pest-control photo, and stock images are not allowed.
+# When a real photo is available, add image.key/alt here and a row in docs/media/PROVENANCE.md.
 updated: "2026-12-21"
 ---
 

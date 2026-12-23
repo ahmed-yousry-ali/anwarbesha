@@ -50,7 +50,7 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 
 - Real job videos: user-provided archive of the company's official TikTok page (`ggg1212134`), downloaded 2026-12-22 (222 files: 211 videos, 11 images; source folder `tiktok-ggg1212134/tiktok/ggg1212134`, originals untouched). Selected media is documented in `docs/media/PROVENANCE.md`: logo, hero image, four of the five priority service images (AC, sofa, majlis, home cleaning), and 8 short muted work videos with posters and Arabic WebVTT captions.
 - Logo: cropped from TikTok poster #219 (only the circular emblem; the poster's unrelated text is not used) and saved as `src/assets/logo.webp`.
-- Pest control media: no pest-control footage or captions found in the 222-file TikTok archive; the pest-control service image (`صورة-مكافحة-حشرات-بيشة.webp`) is still missing and `npm run launch-check` blocks on it.
+- Pest control media: no pest-control footage or captions found in the 222-file TikTok archive, and the owner confirmed (2026-12-23) there is no real pest-control photo available. `pest-control.md` ships without an image and the image is optional in `launch-check` until a real photo is supplied (no stock or placeholder image). When available: add the file to `src/assets/uploads/`, restore `image` frontmatter, and add a `PROVENANCE.md` row.
 - Years of experience: known to the owner, number not yet supplied.
 - Rewritten AC cleaning article: `../anwarbesha.com-audit/content/تنظيف-مكيفات-ببيشة.md`.
 - No guarantee is offered (confirmed 2026-11-30): never claim one anywhere.

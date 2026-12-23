@@ -269,6 +269,19 @@ describe('checkRepo and CLI', () => {
     expect(missingFile.errors.some((e) => e.includes('captions/missing.vtt') && e.includes('public/media/'))).toBe(true);
   });
 
+  it('allows pest-control to ship without an image, but validates it if declared', () => {
+    const root = makeRepo();
+    put(root, 'src/content/services/pest-control.md', serviceMd(null));
+    const optional = checkRepo(root);
+    expect(optional.errors).toEqual([]);
+    expect(optional.input.missingServiceImages).toEqual([]);
+
+    put(root, 'src/content/services/pest-control.md', serviceMd('missing-pest.webp'));
+    const broken = checkRepo(root);
+    expect(broken.input.missingServiceImages.join('\n')).toContain('missing-pest.webp');
+    expect(broken.errors.some((e) => e.includes('مكافحة حشرات'))).toBe(true);
+  });
+
   it('catches missing service images (including inline YAML) and pending provenance', () => {
     const root = makeRepo({ acInline: false });
     rmSync(join(root, 'src/assets/uploads/sofa.webp'));
