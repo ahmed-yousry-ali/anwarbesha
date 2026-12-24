@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -22,6 +21,7 @@ import {
   parseHeroKey,
   parseServiceImageKey,
 } from '../scripts/launch-check.mjs';
+import { copyTree } from './helpers/copy-tree';
 
 const repoRoot = process.cwd();
 const astroBin = join(repoRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
@@ -59,7 +59,7 @@ function walkHtml(dir: string): string[] {
 beforeAll(async () => {
   fixtureRoot = mkdtempSync(join(tmpdir(), 'anwarbesha-media-fixture-'));
   for (const item of ['src', 'public', 'docs', 'package.json', 'astro.config.mjs', 'tsconfig.json']) {
-    cpSync(join(repoRoot, item), join(fixtureRoot, item), { recursive: true });
+    copyTree(join(repoRoot, item), join(fixtureRoot, item));
   }
   nodeModulesLink = join(fixtureRoot, 'node_modules');
   symlinkSync(

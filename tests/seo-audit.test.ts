@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  cpSync,
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -15,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import * as cheerio from 'cheerio';
+import { copyTree } from './helpers/copy-tree';
 
 const ORIGIN = 'https://anwarbesha.com';
 const BUSINESS_ID = `${ORIGIN}/#business`;
@@ -370,7 +370,7 @@ describe('SEO audit: Analytics hook renders only with PUBLIC_GA4_ID', () => {
   beforeAll(() => {
     fixtureRoot = mkdtempSync(join(tmpdir(), 'anwarbesha-analytics-'));
     for (const item of ['src', 'public', 'package.json', 'astro.config.mjs', 'tsconfig.json']) {
-      cpSync(join(repoRoot, item), join(fixtureRoot, item), { recursive: true });
+      copyTree(join(repoRoot, item), join(fixtureRoot, item));
     }
     symlinkSync(
       join(repoRoot, 'node_modules'),
