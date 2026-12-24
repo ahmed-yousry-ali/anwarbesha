@@ -28,7 +28,7 @@ describe('BaseLayout head', () => {
       $('meta[name="description"]').attr('content'),
     );
     expect($('meta[property="og:image"]').attr('content')).toBe(
-      'https://anwarbesha.com/images/og-default.png',
+      'https://anwarbesha.com/images/og-default.jpg',
     );
     expect($('meta[name="twitter:card"]').attr('content')).toBe('summary_large_image');
     expect($('link[rel="icon"]').attr('href')).toBe('/favicon.svg');

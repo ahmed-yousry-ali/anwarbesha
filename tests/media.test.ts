@@ -137,13 +137,29 @@ describe('production build media hygiene', () => {
     }
   });
 
-  it('ships the 1200x630 brand OG image', () => {
-    expect(existsSync('public/images/og-default.png')).toBe(true);
-    expect(existsSync('dist/images/og-default.png')).toBe(true);
-    const png = readFileSync('public/images/og-default.png');
-    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-    expect(png.readUInt32BE(16)).toBe(1200);
-    expect(png.readUInt32BE(20)).toBe(630);
+  it('ships the 1200x630 real-photo OG image and the schema logo', () => {
+    expect(existsSync('public/images/og-default.jpg')).toBe(true);
+    expect(existsSync('dist/images/og-default.jpg')).toBe(true);
+    const jpg = readFileSync('public/images/og-default.jpg');
+    expect(jpg[0]).toBe(0xff);
+    expect(jpg[1]).toBe(0xd8);
+    let offset = 2;
+    let dims: { width: number; height: number } | null = null;
+    while (offset < jpg.length) {
+      if (jpg[offset] !== 0xff) break;
+      const marker = jpg[offset + 1];
+      const len = jpg.readUInt16BE(offset + 2);
+      if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+        dims = { height: jpg.readUInt16BE(offset + 5), width: jpg.readUInt16BE(offset + 7) };
+        break;
+      }
+      offset += 2 + len;
+    }
+    expect(dims).toEqual({ width: 1200, height: 630 });
+    expect(existsSync('public/images/logo.png')).toBe(true);
+    expect(existsSync('dist/images/logo.png')).toBe(true);
+    const logo = readFileSync('public/images/logo.png');
+    expect(logo.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
   });
 
   it('has a provenance template with the required columns', () => {

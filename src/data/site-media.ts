@@ -8,7 +8,7 @@ export const homeHero = {
 };
 
 export const ogImage = {
-  path: '/images/og-default.png',
+  path: '/images/og-default.jpg',
   width: 1200,
   height: 630,
   alt: 'أنوار بيشة لخدمات التنظيف في بيشة',

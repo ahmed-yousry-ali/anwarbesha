@@ -18,6 +18,8 @@ describe('schema builders', () => {
     expect(s.telephone).toBe('+966532406861');
     expect(s.url).toBe('https://anwarbesha.com/');
     expect(s.areaServed).toEqual({ '@type': 'City', name: 'بيشة' });
+    expect(s.image).toBe('https://anwarbesha.com/images/og-default.jpg');
+    expect(s.logo).toBe('https://anwarbesha.com/images/logo.png');
     for (const key of ['aggregateRating', 'review', 'priceRange', 'openingHours', 'address'])
       expect(s[key]).toBeUndefined();
   });

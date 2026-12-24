@@ -19,6 +19,8 @@ export function localBusinessSchema(): JsonObject {
     name: SITE.name,
     url: `${SITE.url}/`,
     telephone: SITE.phoneE164,
+    image: `${SITE.url}/images/og-default.jpg`,
+    logo: `${SITE.url}/images/logo.png`,
     areaServed: { ...AREA_SERVED },
   };
 }

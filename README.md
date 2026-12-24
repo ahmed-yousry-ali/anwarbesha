@@ -137,7 +137,7 @@ PUBLIC_GA4_ID=G-XXXXXXXXXX npm run build
 ## هيكل المشروع
 
 ```text
-public/                  robots.txt, llms.txt, favicon.svg, images/og-default.png, _headers, _redirects
+public/                  robots.txt, llms.txt, favicon.svg, images/og-default.jpg, images/logo.png, _headers, _redirects
 scripts/                 redirect-map.mjs, generate-redirects.mjs, launch-check.mjs
 src/
   components/            Header, Footer, ActionBar, Hero, FaqList, MediaFrame, Analytics, ...
