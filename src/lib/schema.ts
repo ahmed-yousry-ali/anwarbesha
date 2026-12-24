@@ -4,12 +4,12 @@ export type JsonObject = Record<string, unknown>;
 
 const SCHEMA_CONTEXT = 'https://schema.org';
 const BUSINESS_ID = `${SITE.url}/#business`;
-const AREA_SERVED = { '@type': 'City', name: SITE.areaServed };
+const AREA_SERVED = { '@type': 'AdministrativeArea', name: SITE.serviceAreaText };
 
 /**
- * LocalBusiness built from confirmed NAP only.
- * Deliberately omits address, openingHours, priceRange, review and aggregateRating
- * until the owner confirms them.
+ * LocalBusiness built from confirmed NAP and owner-confirmed facts only.
+ * Deliberately omits address, openingHours/openingHoursSpecification, priceRange,
+ * review and aggregateRating.
  */
 export function localBusinessSchema(): JsonObject {
   return {
@@ -19,6 +19,7 @@ export function localBusinessSchema(): JsonObject {
     name: SITE.name,
     url: `${SITE.url}/`,
     telephone: SITE.phoneE164,
+    description: `شركة تنظيف في ${SITE.serviceAreaText}، خبرة أكثر من 8 سنوات.`,
     image: `${SITE.url}/images/og-default.jpg`,
     logo: `${SITE.url}/images/logo.png`,
     areaServed: { ...AREA_SERVED },

@@ -30,12 +30,13 @@ const BANNED_SCHEMA_KEYS = [
   'review',
   'priceRange',
   'openingHours',
+  'openingHoursSpecification',
   'streetAddress',
   'address',
 ];
 // Same editorial bans as tests/content.test.ts (claims, Egyptian Arabic, placeholders).
 const BANNED =
-  /(ضمان|مضمون|نضمن|أفضل شركة|افضل شركة|تقييم|نجوم|⭐|ريال|سنوات الخبرة|\[؟\]|عايز|عاوز|إزاي|ازاي|كده|كدا|أوي|بتاع|بتاعة|دلوقتي)/;
+  /(ضمان|مضمون|نضمن|سجل تجاري|اسم قانوني|أفضل شركة|افضل شركة|تقييم|نجوم|⭐|ريال|\[؟\]|عايز|عاوز|إزاي|ازاي|كده|كدا|أوي|بتاع|بتاعة|دلوقتي)/;
 
 function walkFiles(dir: string, predicate: (file: string) => boolean): string[] {
   const out: string[] = [];

@@ -23,7 +23,9 @@ describe('home + static pages', () => {
   it('about and contact pages exist with required lengths and no banned claims', () => {
     expect(words(mainText('من-نحن'))).toBeGreaterThanOrEqual(400);
     expect(words(mainText('تواصل'))).toBeGreaterThanOrEqual(200);
-    expect(mainText('من-نحن')).not.toMatch(/ضمان|سنوات الخبرة|تقييم/);
+    expect(mainText('من-نحن')).not.toMatch(/ضمان|سجل تجاري|اسم قانوني|تقييم/);
+    expect(mainText('من-نحن')).toContain('أكثر من 8 سنوات خبرة');
+    expect(mainText('من-نحن')).toContain('المواعيد بالاتفاق مع صاحب العمل، والهاتف والواتساب متاح طول اليوم');
     expect(load('تواصل')('a[data-cta="whatsapp"]').length).toBeGreaterThanOrEqual(2);
   });
 });

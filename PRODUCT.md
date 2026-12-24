@@ -33,9 +33,9 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 
 - Highest-value services, in order: AC cleaning, sofa cleaning, pest control, majlis cleaning, general home cleaning (villas, apartments).
 - Further services: carpets/moquette, water tank cleaning, drain unclogging, marble polishing/floors, kitchens and grease, post-construction cleaning, curtains and mattresses, facades and glass, commercial premises (mosques, schools, restaurants, offices).
-- Service area: Bisha city and the centers within Bisha governorate. Exact list of centers: undecided, to confirm with the owner.
+- Service area: Bisha and all its centers and surrounding areas (بيشة وجميع مراكزها وما حولها) — confirmed 2026-12-24. No list of individual center names supplied; never invent center names.
 - About 20 pages total: home, ~12 service pages, one commercial page, 3 guides, about, contact/service area.
-- Prices, durations, guarantee terms, and years in business are not yet supplied. Where missing, copy routes the visitor to WhatsApp for a quote rather than stating a number.
+- Prices are quoted after assessment/inspection (حسب التقييم/المعاينة), with no fixed numbers (confirmed 2026-12-24): never state a price or riyal amount; route the visitor to WhatsApp/phone. Durations are not supplied. No guarantee is offered. Years in business: more than 8 years (confirmed 2026-12-24).
 - Arabic only, right-to-left. Mobile-first.
 - Search performance is a hard requirement: fast static pages, clean semantic HTML, LocalBusiness/Service/FAQ schema.
 
@@ -51,11 +51,28 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 - Real job videos: user-provided archive of the company's official TikTok page (`ggg1212134`), downloaded 2026-12-22 (222 files: 211 videos, 11 images; source folder `tiktok-ggg1212134/tiktok/ggg1212134`, originals untouched). Selected media is documented in `docs/media/PROVENANCE.md`: logo, hero image, four of the five priority service images (AC, sofa, majlis, home cleaning), and 8 short muted work videos with posters and Arabic WebVTT captions.
 - Logo: cropped from TikTok poster #219 (only the circular emblem; the poster's unrelated text is not used) and saved as `src/assets/logo.webp`.
 - Pest control media: no pest-control footage or captions found in the 222-file TikTok archive, and the owner confirmed (2026-12-23) there is no real pest-control photo available. `pest-control.md` ships without an image and the image is optional in `launch-check` until a real photo is supplied (no stock or placeholder image). When available: add the file to `src/assets/uploads/`, restore `image` frontmatter, and add a `PROVENANCE.md` row.
-- Years of experience: known to the owner, number not yet supplied.
+- Years of experience: more than 8 years (confirmed by the owner 2026-12-24). No founding year supplied; do not invent one.
 - Rewritten AC cleaning article: `../anwarbesha.com-audit/content/تنظيف-مكيفات-ببيشة.md`.
-- No guarantee is offered (confirmed 2026-11-30): never claim one anywhere.
-- Street address and opening hours: being asked from the owner; omit until confirmed.
-- Absent, must not be fabricated: Google reviews or star ratings, commercial registration number, customer testimonials, prices.
+- No guarantee is offered (confirmed 2026-11-30, re-confirmed 2026-12-24): never claim one anywhere.
+- Street address: not supplied; omit until confirmed. Working hours: by arrangement with the client, and the phone/WhatsApp is available all day (confirmed 2026-12-24). Do not put fixed `openingHoursSpecification` in Schema.
+- No legal name and no commercial registration currently (confirmed 2026-12-24): never claim either.
+- No verified Google Business Profile currently (confirmed 2026-12-24).
+- No pest-control photos available currently (confirmed 2026-12-24): the pest-control page stays without an image.
+- Absent, must not be fabricated: Google reviews or star ratings, customer testimonials, fixed prices.
+
+## Confirmed Partner Facts (2026-12-24)
+
+Confirmed by the owner on 2026-12-24. Recorded here first as the source of truth; never extend beyond them.
+
+- No legal name and no commercial registration currently → never claim either.
+- Working hours: by agreement with the client, and the phone/WhatsApp is available all day → do not place fixed `openingHoursSpecification` in Schema.
+- Service area: Bisha and all its centers and surrounding areas (بيشة وجميع مراكزها وما حولها) → no individual center names invented.
+- Prices: according to assessment/inspection (حسب التقييم/المعاينة), with no fixed figures.
+- Years of experience: more than 8 years.
+- Guarantee: none (cleaning service) → never claim a guarantee.
+- Phone/WhatsApp: 0532406861 confirmed.
+- No verified Google Business Profile currently.
+- No pest-control photos currently → the pest-control page stays without an image.
 
 ## Product Principles
 

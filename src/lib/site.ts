@@ -10,7 +10,7 @@ export const SITE = {
   telHref: 'tel:+966532406861',
   whatsappUrl: 'https://wa.me/966532406861',
   areaServed: 'بيشة',
-  serviceAreaText: 'بيشة والمراكز التابعة لها',
+  serviceAreaText: 'بيشة وجميع مراكزها وما حولها',
 } as const;
 
 /** Absolute canonical URL on https://anwarbesha.com, always ending with "/". */

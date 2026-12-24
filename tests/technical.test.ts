@@ -123,7 +123,7 @@ describe('llms.txt', () => {
     expect(existsSync('dist/llms.txt')).toBe(true);
     const llms = read('dist/llms.txt');
     expect(llms).toContain('أنوار بيشة');
-    expect(llms).toContain('بيشة والمراكز التابعة لها');
+    expect(llms).toContain('بيشة وجميع مراكزها وما حولها');
     expect(llms).toContain('0532406861');
     expect(llms).toContain('https://anwarbesha.com/');
     expect(llms).toContain('https://anwarbesha.com/تنظيف-مكيفات-ببيشة/');

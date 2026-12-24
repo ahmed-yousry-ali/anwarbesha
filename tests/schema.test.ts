@@ -10,20 +10,31 @@ import { SITE, canonicalUrl, whatsappUrlWithText } from '../src/lib/site';
 import { load } from './helpers/dist';
 
 describe('schema builders', () => {
-  it('LocalBusiness uses confirmed NAP only', () => {
+  it('LocalBusiness uses confirmed NAP and owner-confirmed facts only', () => {
     const s = localBusinessSchema();
     expect(s['@type']).toBe('LocalBusiness');
     expect(s['@id']).toBe('https://anwarbesha.com/#business');
     expect(s.name).toBe('أنوار بيشة');
     expect(s.telephone).toBe('+966532406861');
     expect(s.url).toBe('https://anwarbesha.com/');
-    expect(s.areaServed).toEqual({ '@type': 'City', name: 'بيشة' });
+    expect(s.areaServed).toEqual({
+      '@type': 'AdministrativeArea',
+      name: 'بيشة وجميع مراكزها وما حولها',
+    });
+    expect(s.description).toBe('شركة تنظيف في بيشة وجميع مراكزها وما حولها، خبرة أكثر من 8 سنوات.');
     expect(s.image).toBe('https://anwarbesha.com/images/og-default.jpg');
     expect(s.logo).toBe('https://anwarbesha.com/images/logo.png');
-    for (const key of ['aggregateRating', 'review', 'priceRange', 'openingHours', 'address'])
+    for (const key of [
+      'aggregateRating',
+      'review',
+      'priceRange',
+      'openingHours',
+      'openingHoursSpecification',
+      'address',
+    ])
       expect(s[key]).toBeUndefined();
   });
-  it('Service links to business @id and Bisha', () => {
+  it('Service links to business @id and the confirmed service area', () => {
     const s = serviceSchema({
       name: 'تنظيف مكيفات ببيشة',
       description: 'وصف',
@@ -31,7 +42,10 @@ describe('schema builders', () => {
     });
     expect(s['@type']).toBe('Service');
     expect(s.provider).toEqual({ '@id': 'https://anwarbesha.com/#business' });
-    expect(s.areaServed).toEqual({ '@type': 'City', name: 'بيشة' });
+    expect(s.areaServed).toEqual({
+      '@type': 'AdministrativeArea',
+      name: 'بيشة وجميع مراكزها وما حولها',
+    });
   });
   it('FAQPage mirrors every q/a', () => {
     const s = faqSchema([
@@ -67,7 +81,7 @@ describe('site constants and url helpers', () => {
       telHref: 'tel:+966532406861',
       whatsappUrl: 'https://wa.me/966532406861',
       areaServed: 'بيشة',
-      serviceAreaText: 'بيشة والمراكز التابعة لها',
+      serviceAreaText: 'بيشة وجميع مراكزها وما حولها',
     });
   });
   it('canonicalUrl resolves on https://anwarbesha.com with trailing slash', () => {
