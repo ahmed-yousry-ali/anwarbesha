@@ -99,8 +99,11 @@ describe('_headers', () => {
     expect(headers).toContain('/*');
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
-    expect(headers).toContain('X-Frame-Options: SAMEORIGIN');
+    expect(headers).toContain('X-Frame-Options: DENY');
+    expect(headers).toContain('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     expect(headers).toContain('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    expect(headers).toMatch(/https:\/\/:project\.pages\.dev\/\*[\r\n]+\s+X-Robots-Tag: noindex/);
+    expect(headers).toMatch(/https:\/\/:version\.:project\.pages\.dev\/\*[\r\n]+\s+X-Robots-Tag: noindex/);
     expect(headers).toMatch(/\/_astro\/\*[\r\n]+\s+Cache-Control: public, max-age=31536000, immutable/);
   });
 });

@@ -66,8 +66,19 @@ function main() {
     lines.push(...ruleLines(`/${slug}/feed/`, '/'));
   }
 
+  const next = `${lines.join('\n')}\n`;
+  let previous = '';
+  try {
+    previous = readFileSync(outputPath, 'utf8');
+  } catch {
+    // first run: file does not exist yet
+  }
+  if (previous.replace(/\r\n/g, '\n') === next) {
+    console.log(`generate-redirects: up to date (${lines.length - 1} rules) — public/_redirects unchanged`);
+    return;
+  }
   mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, `${lines.join('\n')}\n`, 'utf8');
+  writeFileSync(outputPath, next, 'utf8');
   console.log(
     `generate-redirects: wrote ${lines.length - 1} rules (${rows.length} old URLs, ${oldSlugs.length} unique) to public/_redirects`,
   );

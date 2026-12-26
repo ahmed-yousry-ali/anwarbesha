@@ -23,7 +23,10 @@ describe('schema builders', () => {
     });
     expect(s.description).toBe('شركة تنظيف في بيشة وجميع مراكزها وما حولها، خبرة أكثر من 8 سنوات.');
     expect(s.image).toBe('https://anwarbesha.com/images/og-default.jpg');
-    expect(s.logo).toBe('https://anwarbesha.com/images/logo.png');
+    expect(s.logo).toEqual({
+      '@type': 'ImageObject',
+      url: 'https://anwarbesha.com/images/logo.png',
+    });
     for (const key of [
       'aggregateRating',
       'review',

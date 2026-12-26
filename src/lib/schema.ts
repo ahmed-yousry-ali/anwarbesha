@@ -21,7 +21,10 @@ export function localBusinessSchema(): JsonObject {
     telephone: SITE.phoneE164,
     description: `شركة تنظيف في ${SITE.serviceAreaText}، خبرة أكثر من 8 سنوات.`,
     image: `${SITE.url}/images/og-default.jpg`,
-    logo: `${SITE.url}/images/logo.png`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE.url}/images/logo.png`,
+    },
     areaServed: { ...AREA_SERVED },
   };
 }
