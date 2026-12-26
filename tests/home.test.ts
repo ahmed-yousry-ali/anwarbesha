@@ -20,6 +20,16 @@ describe('home + static pages', () => {
     expect($('main details').length).toBeGreaterThanOrEqual(4);
     expect($('title').text()).toBe('شركة تنظيف ببيشة | أنوار بيشة لخدمات التنظيف');
   });
+  it('has the starting-prices section with six services and service-card price badges', () => {
+    const $ = load('');
+    const section = $('#prices');
+    expect(section.length).toBe(1);
+    expect(section.find('.price-list li').length).toBe(6);
+    expect(section.text()).toContain('السعر يختلف حسب الحالة — تواصل واتساب');
+    const badges = $('#services .svc .svc-price');
+    expect(badges.length).toBe(3);
+    badges.each((_, el) => expect($(el).text().trim()).toMatch(/^تبدأ من \d+ ر\.س$/));
+  });
   it('about and contact pages exist with required lengths and no banned claims', () => {
     expect(words(mainText('من-نحن'))).toBeGreaterThanOrEqual(400);
     expect(words(mainText('تواصل'))).toBeGreaterThanOrEqual(200);

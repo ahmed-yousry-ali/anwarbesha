@@ -8,8 +8,9 @@ const AREA_SERVED = { '@type': 'AdministrativeArea', name: SITE.serviceAreaText 
 
 /**
  * LocalBusiness built from confirmed NAP and owner-confirmed facts only.
- * Deliberately omits address, openingHours/openingHoursSpecification, priceRange,
- * review and aggregateRating.
+ * Deliberately omits address, openingHours/openingHoursSpecification, review
+ * and aggregateRating. The only approved price signal is the starting price
+ * range from the owner's 2026-12-26 price decision (see PRODUCT.md).
  */
 export function localBusinessSchema(): JsonObject {
   return {
@@ -26,6 +27,7 @@ export function localBusinessSchema(): JsonObject {
       url: `${SITE.url}/images/logo.png`,
     },
     areaServed: { ...AREA_SERVED },
+    priceRange: 'SAR 50+',
   };
 }
 

@@ -27,13 +27,18 @@ describe('schema builders', () => {
       '@type': 'ImageObject',
       url: 'https://anwarbesha.com/images/logo.png',
     });
+    expect(s.priceRange).toBe('SAR 50+');
     for (const key of [
       'aggregateRating',
       'review',
-      'priceRange',
       'openingHours',
       'openingHoursSpecification',
       'address',
+      'price',
+      'lowPrice',
+      'highPrice',
+      'priceSpecification',
+      'offers',
     ])
       expect(s[key]).toBeUndefined();
   });
@@ -154,12 +159,14 @@ describe('AC service page JSON-LD', () => {
     });
   });
 
-  it('omits banned keys from every JSON-LD block', () => {
+  it('allows only the approved SAR 50+ priceRange on LocalBusiness and omits other schema keys', () => {
     expect(blocks.length).toBeGreaterThanOrEqual(4);
+    const localBusiness = blocks.filter((b) => b['@type'] === 'LocalBusiness');
+    expect(localBusiness).toHaveLength(1);
+    expect(localBusiness[0].priceRange).toBe('SAR 50+');
     for (const block of blocks) {
-      expect(JSON.stringify(block)).not.toMatch(
-        /aggregateRating|review|priceRange|openingHours|streetAddress/,
-      );
+      if (block['@type'] !== 'LocalBusiness') expect(block.priceRange).toBeUndefined();
+      expect(JSON.stringify(block)).not.toMatch(/aggregateRating|review|openingHours|streetAddress/);
     }
   });
 });

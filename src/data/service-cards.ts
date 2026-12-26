@@ -1,20 +1,23 @@
-export type ServiceIconName = 'ac' | 'sofa' | 'majlis' | 'carpet' | 'pest' | 'home' | 'default';
+﻿export type ServiceIconName = 'ac' | 'sofa' | 'majlis' | 'carpet' | 'pest' | 'home' | 'default';
 
 /** Short one-line descriptions and icons for service cards. */
 export const serviceCardMeta: Record<
   string,
-  { line: string; icon: ServiceIconName }
+  { line: string; icon: ServiceIconName; fromPrice?: string }
 > = {
   'تنظيف-مكيفات-ببيشة': {
     line: 'غسيل السبليت والشباك والمركزي',
+    fromPrice: 'تبدأ من 50 ر.س',
     icon: 'ac',
   },
   'تنظيف-كنب-ببيشة': {
     line: 'غسيل الكنب بالبخار والشفط',
+    fromPrice: 'تبدأ من 150 ر.س',
     icon: 'sofa',
   },
   'تنظيف-مجالس-ببيشة': {
     line: 'غسيل المجالس والسجاد بالبخار',
+    fromPrice: 'تبدأ من 150 ر.س',
     icon: 'majlis',
   },
   'مكافحة-حشرات-ببيشة': {
@@ -23,14 +26,17 @@ export const serviceCardMeta: Record<
   },
   'تنظيف-منازل-ببيشة': {
     line: 'تنظيف شامل للفلل والشقق',
+    fromPrice: 'تبدأ من 250 ر.س',
     icon: 'home',
   },
   'تنظيف-سجاد-ببيشة': {
     line: 'غسيل السجاد والموكيت',
+    fromPrice: 'تبدأ من 150 ر.س',
     icon: 'carpet',
   },
   'تنظيف-خزانات-ببيشة': {
     line: 'غسيل وتعقيم خزانات المياه',
+    fromPrice: 'تبدأ من 150 ر.س',
     icon: 'default',
   },
   'تسليك-مجاري-ببيشة': {

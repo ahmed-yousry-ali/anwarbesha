@@ -10,6 +10,7 @@ import MediaFrame from '../components/MediaFrame.astro';
 import { hasImage } from '../lib/media';
 import { canonicalUrl } from '../lib/site';
 import { serviceSchema, faqSchema, breadcrumbSchema, type JsonObject } from '../lib/schema';
+import { pageCta } from '../data/cta';
 import { serviceUrl } from '../lib/links';
 
 export async function getStaticPaths() {
@@ -43,6 +44,10 @@ const preview = import.meta.env.PUBLIC_PREVIEW === 'true';
 const serviceImage = serviceData?.image;
 const showServiceImage = Boolean(serviceImage && (hasImage(serviceImage.key) || preview));
 
+const cta = pageCta[data.slug] ?? {
+  label: 'احجز على الواتساب',
+  message: 'السلام عليكم، أبغى أحجز موعد تنظيف.',
+};
 const breadcrumbItems = [
   { name: 'الرئيسية', url: '/' },
   { name: data.h1, url: path },
@@ -109,7 +114,7 @@ const schemas: JsonObject[] = serviceData
       )
     }
     <BookingSteps />
-    <CtaBand source={data.slug} />
+    <CtaBand source={data.slug} whatsappLabel={cta.label} whatsappText={cta.message} />
   </article>
 </BaseLayout>
 

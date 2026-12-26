@@ -41,16 +41,31 @@ describe('BaseLayout head', () => {
     expect(business).toBeTruthy();
     expect(business['@id']).toBe('https://anwarbesha.com/#business');
   });
-  it('emits exactly one LocalBusiness and no banned schema keys', () => {
+  it('emits exactly one LocalBusiness with the approved priceRange and no banned schema keys', () => {
     const blocks = $('script[type="application/ld+json"]')
       .map((_, el) => JSON.parse($(el).text()))
       .get() as any[];
-    expect(blocks.filter((b) => b['@type'] === 'LocalBusiness')).toHaveLength(1);
+    const businesses = blocks.filter((b) => b['@type'] === 'LocalBusiness');
+    expect(businesses).toHaveLength(1);
+    expect(businesses[0].priceRange).toBe('SAR 50+');
     for (const block of blocks) {
       expect(block['@context']).toBe('https://schema.org');
-      for (const key of ['aggregateRating', 'review', 'priceRange', 'openingHours', 'address'])
+      for (const key of [
+        'aggregateRating',
+        'review',
+        'openingHours',
+        'openingHoursSpecification',
+        'address',
+        'streetAddress',
+        'price',
+        'lowPrice',
+        'highPrice',
+        'priceSpecification',
+        'offers',
+      ])
         expect(block[key]).toBeUndefined();
-      expect(Object.keys(block).includes('streetAddress')).toBe(false);
+      if (block['@type'] !== 'LocalBusiness') expect(block.priceRange).toBeUndefined();
+      else expect(block.priceRange).toBe('SAR 50+');
     }
   });
   it('renders the skip link and a single main landmark target', () => {

@@ -5,12 +5,16 @@ interface Props {
   heading?: string;
   text?: string;
   source: string;
+  whatsappLabel?: string;
+  whatsappText?: string;
 }
 
 const {
   heading = 'اطلب خدمتك الحين',
   text = 'أرسل صورة للمكان، ونرد عليك بالسعر.',
   source,
+  whatsappLabel = 'احجز على الواتساب',
+  whatsappText = 'السلام عليكم، أبغى أحجز موعد تنظيف.',
 } = Astro.props;
 ---
 
@@ -21,9 +25,9 @@ const {
       <p>{text}</p>
       <WhatsAppLink
         class="btn-wa"
-        label="احجز على الواتساب"
+        label={whatsappLabel}
         source={source}
-        text="السلام عليكم، أبغى أحجز موعد تنظيف."
+        text={whatsappText}
       />
     </div>
   </div>

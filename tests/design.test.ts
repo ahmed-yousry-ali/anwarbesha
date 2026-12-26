@@ -122,6 +122,7 @@ describe('design system', () => {
       '/تنظيف-المنشآت-ببيشة/',
       '/من-نحن/',
       '/تواصل/',
+      '/سياسة-الخصوصية/',
     ];
     for (const href of expected) expect(hrefs).toContain(href);
     const text = footer.text().replace(/\s+/g, ' ').trim();

@@ -28,12 +28,17 @@ const ALLOWED_SCHEMA_TYPES = [
 const BANNED_SCHEMA_KEYS = [
   'aggregateRating',
   'review',
-  'priceRange',
   'openingHours',
   'openingHoursSpecification',
   'streetAddress',
   'address',
+  'price',
+  'lowPrice',
+  'highPrice',
+  'priceSpecification',
+  'offers',
 ];
+const APPROVED_PRICE_RANGE = 'SAR 50+';
 // Same editorial bans as tests/content.test.ts (claims, Egyptian Arabic, placeholders).
 const BANNED =
   /(ضمان|مضمون|نضمن|سجل تجاري|اسم قانوني|أفضل شركة|افضل شركة|تقييم|نجوم|⭐|ريال|\[؟\]|عايز|عاوز|إزاي|ازاي|كده|كدا|أوي|بتاع|بتاعة|دلوقتي)/;
@@ -155,10 +160,10 @@ function auditPageMetadata($: cheerio.CheerioAPI, route: string, indexable: bool
 }
 
 describe('SEO audit: every built indexable page', () => {
-  it('builds 17 indexable pages plus 404.html', () => {
-    expect(indexFiles).toHaveLength(17);
+  it('builds 18 indexable pages plus 404.html', () => {
+    expect(indexFiles).toHaveLength(18);
     expect(existsSync(NOT_FOUND)).toBe(true);
-    expect(allHtmlFiles).toHaveLength(18);
+    expect(allHtmlFiles).toHaveLength(19);
   });
 
   it('has unique titles and descriptions across the whole build', () => {
@@ -243,9 +248,9 @@ describe('SEO audit: internal links and crawl graph', () => {
     expect(checked).toBeGreaterThan(100);
   });
 
-  it('crawling from / reaches all 16 other pages (no orphans)', () => {
+  it('crawling from / reaches all 17 other pages (no orphans)', () => {
     const routes = new Set(pages.map((p) => p.route));
-    expect(routes.size).toBe(17);
+    expect(routes.size).toBe(18);
     const visited = new Set<string>(['/']);
     const queue = ['/'];
     while (queue.length > 0) {
@@ -263,7 +268,7 @@ describe('SEO audit: internal links and crawl graph', () => {
     for (const page of pages) {
       expect(visited.has(page.route), `orphan page not linked from /: ${page.route}`).toBe(true);
     }
-    expect(visited.size).toBe(17);
+    expect(visited.size).toBe(18);
   });
 });
 
@@ -326,11 +331,16 @@ describe('SEO audit: JSON-LD', () => {
     }
   });
 
-  it('never emits banned schema keys anywhere in any block', () => {
+  it('never emits banned schema keys and only allows the approved priceRange on LocalBusiness', () => {
     for (const file of allHtmlFiles) {
       const $ = cheerio.load(readFileSync(file, 'utf8'));
       for (const block of parseJsonLd($, file)) {
         expect(bannedSchemaKeys(block, '', []), `${file} banned schema keys`).toEqual([]);
+        if (block['@type'] === 'LocalBusiness') {
+          expect(block.priceRange, `${file} LocalBusiness priceRange`).toBe(APPROVED_PRICE_RANGE);
+        } else {
+          expect(block, `${file} priceRange outside LocalBusiness`).not.toHaveProperty('priceRange');
+        }
       }
     }
   });

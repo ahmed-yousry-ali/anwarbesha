@@ -8,6 +8,7 @@ import FaqList from '../components/FaqList.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { localBusinessSchema, websiteSchema, faqSchema } from '../lib/schema';
+import { pageCta } from '../data/cta';
 import { serviceUrl } from '../lib/links';
 import { SITE } from '../lib/site';
 import { homeHero } from '../data/site-media';
@@ -15,6 +16,7 @@ import { workItems } from '../data/work';
 import { serviceCardMeta, serviceChipLabels } from '../data/service-cards';
 
 const services = await getCollection('services');
+const homeCta = pageCta.home;
 const featuredServices = services
   .filter((entry) => entry.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
@@ -29,7 +31,7 @@ const homeFaqs = [
   },
   {
     q: 'يطلع وسخ على الأثاث؟',
-    a: 'لا. نغطي الجدار والأرض والأثاث القريب قبل ما نبدأ، ونرتب المكان بعد الشغل.',
+    a: 'الغسيل يحتاج ماء، فنتفق قبل البدء على طريقة حماية الأثاث والأرض القريبة حسب نوع الخدمة، ونوضح لك الخطوات قبل ما نبدأ.',
   },
   {
     q: 'تخدمون المراكز اللي حول بيشة؟',
@@ -38,6 +40,10 @@ const homeFaqs = [
   {
     q: 'متى ما أحتاج تنظيف كامل للمكيف؟',
     a: 'إذا طلعت ريحة رطوبة أو ضعف في التبريد مع إن الفلتر مغسول، غالباً يحتاج غسيل كامل للكويل والبلوَر. وإذا المكيف يبرّد زين وما فيه ريحة، تقدر تأجل.',
+  },
+  {
+    q: 'كم تبدأ أسعار التنظيف في بيشة؟',
+    a: 'تبدأ أسعار بعض الخدمات من: تنظيف المنازل من 250 ر.س، تنظيف المجالس والكنب والسجاد والموكيت وخزانات المياه من 150 ر.س، وتنظيف المكيفات من 50 ر.س. هذه أسعار بداية وليست نهائية؛ السعر النهائي يُحدد بعد المعاينة أو وصف المكان، وباقي الخدمات: السعر يختلف حسب الحالة — تواصل واتساب.',
   },
 ];
 
@@ -77,7 +83,7 @@ const bookingSteps = [
     <div class="wrap">
       <div class="center">
         <h2>خدمات التنظيف في بيشة</h2>
-        <p>أكثر الخدمات اللي يطلبها أهل بيشة.</p>
+        <p>خدمات تنظيف للبيوت والمنشآت في بيشة وجميع مراكزها وما حولها.</p>
       </div>
       <div class="grid">
         {
@@ -88,6 +94,7 @@ const bookingSteps = [
                 title={entry.data.h1}
                 line={meta?.line ?? 'خدمة تنظيف في بيشة'}
                 icon={meta?.icon ?? 'default'}
+                fromPrice={meta?.fromPrice}
                 href={serviceUrl(entry.data.slug)}
               />
             );
@@ -110,6 +117,24 @@ const bookingSteps = [
     </div>
   </section>
 
+  <section id="prices" class="home-prices">
+    <div class="wrap">
+      <div class="center">
+        <h2>أسعار تبدأ من</h2>
+        <p>أرقام بداية توضح لك تقريب التكلفة. السعر النهائي يُحدد بعد المعاينة أو وصف المكان، حسب حجم المكان وحالة العمل.</p>
+      </div>
+      <ul class="price-list">
+        <li><a href="/تنظيف-منازل-ببيشة/">تنظيف المنازل</a> <span>تبدأ من 250 ر.س</span></li>
+        <li><a href="/تنظيف-مجالس-ببيشة/">تنظيف المجالس</a> <span>تبدأ من 150 ر.س</span></li>
+        <li><a href="/تنظيف-كنب-ببيشة/">تنظيف الكنب</a> <span>تبدأ من 150 ر.س</span></li>
+        <li><a href="/تنظيف-سجاد-ببيشة/">تنظيف السجاد والموكيت</a> <span>تبدأ من 150 ر.س</span></li>
+        <li><a href="/تنظيف-خزانات-ببيشة/">تنظيف خزانات المياه</a> <span>تبدأ من 150 ر.س</span></li>
+        <li><a href="/تنظيف-مكيفات-ببيشة/">تنظيف المكيفات</a> <span>تبدأ من 50 ر.س</span></li>
+      </ul>
+      <p class="price-note">باقي الخدمات: السعر يختلف حسب الحالة — تواصل واتساب. <a href="/تواصل/">راسلنا على الواتساب</a> لوصف المكان والحصول على السعر النهائي.</p>
+    </div>
+  </section>
+
   <WorkSection items={workItems} />
 
   <section class="why">
@@ -127,8 +152,8 @@ const bookingSteps = [
           <p>قبل ما نبدأ نقول لك وش نسوي بالضبط، ونقول لك وش المواد اللي نستخدمها، وإذا كان المكان ما يحتاج تنظيف كامل نقولها لك بصراحة. ما نبدأ أي شغل قبل ما توافق على التفاصيل.</p>
         </article>
         <article class="why-card">
-          <h3>نغطي ونرتب ونخلي المكان نظيف بعدنا</h3>
-          <p>نغطي الأثاث والأرض والجدران القريبة قبل الشغل، وبعد ما نخلص نجمع أغراضنا ونرتب المكان. وإذا احتاج الشغل زيارة ثانية، نقولها لك من البداية. بعد كل زيارة نعطيك تقرير بسيط بوش لقينا ووش سوينا.</p>
+          <h3>نهتم بالمكان ونوضح لك وش سوينا</h3>
+          <p>نتفق معك قبل البدء على طريقة حماية الأثاث والأرض القريبة، وبعد ما نخلص نجمع أغراضنا ونرتب المكان. وإذا احتاج الشغل زيارة ثانية، نقولها لك من البداية. وإذا لاحظت شي بعد الزيارة، كلمنا ونشوفه معك.</p>
         </article>
       </div>
     </div>
@@ -149,7 +174,7 @@ const bookingSteps = [
 
   <FaqList faqs={homeFaqs} heading="أسئلة يسألونها عملاؤنا" />
 
-  <CtaBand source="home" />
+  <CtaBand source="home" whatsappLabel={homeCta.label} whatsappText={homeCta.message} />
 </BaseLayout>
 
 <style>
@@ -208,6 +233,48 @@ const bookingSteps = [
     color: var(--blue);
     font-weight: 700;
   }
+  .home-prices {
+    padding-top: 10px;
+  }
+  .price-list {
+    list-style: none;
+    padding: 0;
+    margin: 22px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .price-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    font-size: 15px;
+  }
+  .price-list a {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .price-list span {
+    color: var(--blue-deep);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .price-note {
+    margin-top: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .price-note a {
+    color: var(--blue);
+    font-weight: 700;
+  }
   .why-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -243,7 +310,8 @@ const bookingSteps = [
     text-underline-offset: 3px;
   }
   @media (max-width: 900px) {
-    .why-grid {
+    .why-grid,
+    .price-list {
       grid-template-columns: 1fr;
     }
   }

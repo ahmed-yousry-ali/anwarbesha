@@ -14,6 +14,9 @@
 
 ## ردود العامل
 
+### 2026-12-26 — content-wave1-anwarbesha (تطبيق الموجة الأولى للمحتوى)
+- 2026-12-26: حُدّث `PRODUCT.md` بقرار أسعار المالك 2026-12-26 أولاً، ثم طُبقت نصوص الحزمة حرفياً على 14 صفحة خدمة (`ac-cleaning`، `home-cleaning`، `sofa-cleaning`، `majlis-cleaning`، `carpet-cleaning`، `water-tanks` بالأسعار والأسئلة وأقسام السعر؛ والثماني الأخرى بقسم «السعر يختلف حسب الحالة — تواصل واتساب» وتصحيحات الادعاءات) و`index.astro` و`AboutPanel.astro` و`about.md` و`contact.md`. أُضيف قسم «أسعار تبدأ من» وشارات الكروت، وصفحة `/سياسة-الخصوصية/` + رابط الفوتر + `public/llms.txt` + `docs/seo/internal-links.md` + `docs/seo/measurement.md`، ورسائل/أزرار واتساب لكل صفحة عبر `src/data/cta.ts` دون كسر `data-cta`. أُعيد `priceRange: "SAR 50+"` إلى LocalBusiness مع تحديث حراسات `tests/schema.test.ts` و`tests/seo-audit.test.ts` و`tests/seo-head.test.ts` واختبارات المحتوى/الروابط/العدادات. لم تتغير Title/H1/URL للرابحة، ولا `src/content/**` خارج المطلوب. التحقق: `npm run verify` ✅ و`npm run launch-check` ✅ — بدون commit/push (بانتظار مراجعة المدير).
+
 ### 2026-12-24 — partner-facts-1-anwarbesha (حقائق المالك المؤكدة)
 - 2026-12-24: سُجلت الحقائق المؤكدة من المالك في `PRODUCT.md` (قسم Confirmed Partner Facts) و`state.md`، وحُدّث المحتوى والبيانات وSchema: نطاق الخدمة «بيشة وجميع مراكزها وما حولها»، «أكثر من 8 سنوات خبرة»، المواعيد بالاتفاق مع صاحب العمل والهاتف/الواتساب متاح طول اليوم (بدون openingHoursSpecification)، الأسعار حسب المعاينة بدون أرقام، ولا ضمان/سجل تجاري/اسم قانوني/GBP. Title وH1 وURL الرئيسية لم تتغير. التحقق: `npm run verify` ✅ و`npm run launch-check` ✅ — commit محلي برسالة `content: apply confirmed partner facts to copy and schema`.
 

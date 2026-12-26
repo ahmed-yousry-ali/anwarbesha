@@ -35,7 +35,7 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 - Further services: carpets/moquette, water tank cleaning, drain unclogging, marble polishing/floors, kitchens and grease, post-construction cleaning, curtains and mattresses, facades and glass, commercial premises (mosques, schools, restaurants, offices).
 - Service area: Bisha and all its centers and surrounding areas (بيشة وجميع مراكزها وما حولها) — confirmed 2026-12-24. No list of individual center names supplied; never invent center names.
 - About 20 pages total: home, ~12 service pages, one commercial page, 3 guides, about, contact/service area.
-- Prices are quoted after assessment/inspection (حسب التقييم/المعاينة), with no fixed numbers (confirmed 2026-12-24): never state a price or riyal amount; route the visitor to WhatsApp/phone. Durations are not supplied. No guarantee is offered. Years in business: more than 8 years (confirmed 2026-12-24).
+- Prices (owner decision 2026-12-26): starting prices «تبدأ من» — home cleaning 250 SAR, majlis cleaning 150 SAR, sofa cleaning 150 SAR, carpets/moquette 150 SAR, water tanks 150 SAR, AC cleaning 50 SAR; the final price is determined after inspection or describing the place (السعر النهائي يُحدد بعد المعاينة أو وصف المكان). The other eight services (pest control, kitchen, drain unclogging, curtains and mattresses, marble, facades, post-construction, commercial): «السعر يختلف حسب الحالة — تواصل واتساب» with no number. Never state any other price or riyal amount. Durations are not supplied. No guarantee is offered. Years in business: more than 8 years (confirmed 2026-12-24).
 - Arabic only, right-to-left. Mobile-first.
 - Search performance is a hard requirement: fast static pages, clean semantic HTML, LocalBusiness/Service/FAQ schema.
 
@@ -58,7 +58,7 @@ A real, local cleaning crew in Bisha showing its own work: real photos and video
 - No legal name and no commercial registration currently (confirmed 2026-12-24): never claim either.
 - No verified Google Business Profile currently (confirmed 2026-12-24).
 - No pest-control photos available currently (confirmed 2026-12-24): the pest-control page stays without an image.
-- Absent, must not be fabricated: Google reviews or star ratings, customer testimonials, fixed prices.
+- Absent, must not be fabricated: Google reviews or star ratings, customer testimonials, fixed final prices (only the approved starting prices below), durations, guarantees, operational promises that are not recorded here (report after every visit, temperature measurement before/after, covering furniture/walls, water collection bag).
 
 ## Confirmed Partner Facts (2026-12-24)
 
@@ -67,7 +67,8 @@ Confirmed by the owner on 2026-12-24. Recorded here first as the source of truth
 - No legal name and no commercial registration currently → never claim either.
 - Working hours: by agreement with the client, and the phone/WhatsApp is available all day → do not place fixed `openingHoursSpecification` in Schema.
 - Service area: Bisha and all its centers and surrounding areas (بيشة وجميع مراكزها وما حولها) → no individual center names invented.
-- Prices: according to assessment/inspection (حسب التقييم/المعاينة), with no fixed figures.
+- Prices (owner decision 2026-12-26): approved starting prices «تبدأ من» — home cleaning 250 SAR, majlis cleaning 150 SAR, sofa cleaning 150 SAR, carpets/moquette 150 SAR, water tanks 150 SAR, AC cleaning 50 SAR. The final price is set after inspection or describing the place (السعر النهائي يُحدد بعد المعاينة أو وصف المكان). Other eight services: «السعر يختلف حسب الحالة — تواصل واتساب» — never state a number for them.
+- Not confirmed operational promises (use neutral wording, never claim): report after every visit, measuring air temperature before/after, covering furniture/walls, water collection bag, and unverified frequency/volume claims like «أكثر الخدمات طلباً» / «أغلب البيوت».
 - Years of experience: more than 8 years.
 - Guarantee: none (cleaning service) → never claim a guarantee.
 - Phone/WhatsApp: 0532406861 confirmed.

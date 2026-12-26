@@ -231,6 +231,86 @@ describe.each(STATIC_PAGES)('static page: $slug', ({ slug, h1, title, minWords }
   });
 });
 
+describe('privacy page', () => {
+  it('has one h1, exact title, canonical, enough words and no banned claims', () => {
+    const slug = 'سياسة-الخصوصية';
+    const $ = load(slug);
+    expect($('h1').length).toBe(1);
+    expect($('h1').text().trim()).toBe('سياسة الخصوصية');
+    expect($('title').text()).toBe('سياسة الخصوصية | أنوار بيشة لخدمات التنظيف ببيشة');
+    expect($('link[rel="canonical"]').attr('href')).toBe('https://anwarbesha.com/' + slug + '/');
+    expect(words(mainText(slug))).toBeGreaterThanOrEqual(250);
+    expect(mainText(slug)).not.toMatch(BANNED);
+    const hrefs = $('main a[href]')
+      .map((_, a) => decodeURIComponent($(a).attr('href') ?? ''))
+      .get();
+    expect(hrefs).toContain('/تواصل/');
+  });
+});
+
+const STARTING_PRICES: Record<string, string> = {
+  'تنظيف-مكيفات-ببيشة': 'تبدأ أسعار تنظيف المكيفات في بيشة من 50 ر.س',
+  'تنظيف-كنب-ببيشة': 'تبدأ أسعار تنظيف الكنب في بيشة من 150 ر.س',
+  'تنظيف-مجالس-ببيشة': 'تبدأ أسعار تنظيف المجالس في بيشة من 150 ر.س',
+  'تنظيف-منازل-ببيشة': 'تبدأ أسعار تنظيف المنازل في بيشة من 250 ر.س',
+  'تنظيف-سجاد-ببيشة': 'تبدأ أسعار تنظيف السجاد والموكيت في بيشة من 150 ر.س',
+  'تنظيف-خزانات-ببيشة': 'تبدأ أسعار تنظيف خزانات المياه في بيشة من 150 ر.س',
+};
+
+const OTHER_SERVICES = [
+  'مكافحة-حشرات-ببيشة',
+  'تنظيف-مطابخ-ببيشة',
+  'تسليك-مجاري-ببيشة',
+  'تنظيف-ستائر-ومراتب-ببيشة',
+  'جلي-رخام-ببيشة',
+  'تنظيف-واجهات-ببيشة',
+  'تنظيف-بعد-البناء-ببيشة',
+  'تنظيف-المنشآت-ببيشة',
+];
+
+describe('owner-approved pricing copy', () => {
+  it.each(Object.entries(STARTING_PRICES))('%s shows its approved starting price and final-price note', (slug, phrase) => {
+    const text = mainText(slug);
+    expect(text).toContain(phrase);
+    expect(text).toContain('السعر النهائي');
+  });
+
+  it.each(OTHER_SERVICES)('%s states the price varies by case and carries no riyal amount in its own content', (slug) => {
+    const $ = load(slug);
+    const proseText = $('main .prose').text();
+    expect(proseText).toContain('السعر يختلف حسب الحالة — تواصل واتساب');
+    expect(proseText).not.toMatch(/ر\.س|\d+\s*ريال/);
+  });
+
+  it('home shows the starting-prices section with the six services and the other-services note', () => {
+    const $ = load('');
+    const section = $('#prices');
+    expect(section.length).toBe(1);
+    expect(section.find('.price-list li').length).toBe(6);
+    for (const amount of ['250 ر.س', '150 ر.س', '50 ر.س']) {
+      expect(section.text()).toContain(amount);
+    }
+    expect(section.text()).toContain('السعر يختلف حسب الحالة — تواصل واتساب');
+  });
+
+  it('every page footer links to the privacy policy', () => {
+    for (const slug of [...REQUIRED_SERVICES, 'من-نحن', 'تواصل', 'سياسة-الخصوصية']) {
+      const $ = load(slug);
+      expect($('footer a[href="/سياسة-الخصوصية/"]').length, slug).toBeGreaterThanOrEqual(1);
+    }
+    expect(load('')('footer a[href="/سياسة-الخصوصية/"]').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('each WhatsApp CTA uses the per-page prefill message and preserves data-cta tracking', () => {
+    const $ = load('تنظيف-مكيفات-ببيشة');
+    const ctas = $('main a[data-cta="whatsapp"][data-cta-source="تنظيف-مكيفات-ببيشة"]');
+    expect(ctas.length).toBeGreaterThanOrEqual(1);
+    const text = new URL(ctas.first().attr('href')!).searchParams.get('text') ?? '';
+    expect(text).toContain('أبغى تنظيف مكيفات في بيشة');
+    expect(ctas.first().text().trim()).toBe('احجز تنظيف المكيف');
+  });
+});
+
 describe('contact page actions', () => {
   it('shows at least two WhatsApp buttons and a call button inside main', () => {
     const $ = load('تواصل');

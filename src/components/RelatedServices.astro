@@ -33,6 +33,7 @@ const related = slugs
                 title={entry.data.h1}
                 line={meta?.line ?? 'خدمة تنظيف في بيشة'}
                 icon={meta?.icon ?? 'default'}
+                fromPrice={meta?.fromPrice}
                 href={serviceUrl(entry.data.slug)}
               />
             );
