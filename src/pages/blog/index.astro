@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { getCollection } from 'astro:content';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+const title = 'المدونة | مقالات ونصائح أنوار بيشة لخدمات التنظيف';
+const description = 'مقالات عملية عن خدمات أنوار بيشة في بيشة: دلائل العناية بالمنزل، نصائح اختيار الشركة، وإجابات عن الأسئلة الشائعة حول طلب الخدمة والعناية بالأثاث.';
+const crumbs = [
+  { name: 'الرئيسية', url: '/' },
+  { name: 'المدونة', url: '/blog/' },
+];
+---
+<BaseLayout title={title} description={description} canonicalPath="/blog/" schemas={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h1>المدونة: مقالات تنظيف المنزل في بيشة</h1>
+        <p>{description}</p>
+      </div>
+      {posts.length > 0 ? (
+        <div class="grid grid-3">
+          {posts.map((post) => <PostCard post={post} />)}
+        </div>
+      ) : (
+        <p>لا توجد مقالات منشورة حالياً.</p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

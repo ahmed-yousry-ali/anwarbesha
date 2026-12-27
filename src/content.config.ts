@@ -35,4 +35,17 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { services, pages };
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string().min(10),
+    description: z.string().min(40),
+    primaryKeyword: z.string().min(2),
+    publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
+    author: z.string().default('أنوار بيشة'),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { services, pages, blog };

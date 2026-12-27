@@ -12,6 +12,7 @@ const showWorkLink = hasVisibleWorkItems(workItems, preview, hasImage);
 const navLinks = [
   { href: '/#services', label: 'الخدمات' },
   ...(showWorkLink ? [{ href: '/#work', label: 'من شغلنا' }] : []),
+  { href: '/blog/', label: 'المدونة' },
   { href: '/#faq', label: 'الأسئلة' },
   { href: '/تواصل/', label: 'تواصل' },
 ];

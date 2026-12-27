@@ -1,4 +1,4 @@
-import { SITE } from './site';
+import { SITE, canonicalUrl } from './site';
 
 export type JsonObject = Record<string, unknown>;
 
@@ -56,6 +56,31 @@ export function faqSchema(faqs: { q: string; a: string }[]): JsonObject {
       name: q,
       acceptedAnswer: { '@type': 'Answer', text: a },
     })),
+  };
+}
+
+export function articleSchema(input: {
+  title: string;
+  description: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+  url: string;
+}): JsonObject {
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'Article',
+    headline: input.title,
+    description: input.description,
+    datePublished: input.publishedAt.toISOString(),
+    dateModified: (input.updatedAt ?? input.publishedAt).toISOString(),
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/images/logo.png` },
+    },
+    mainEntityOfPage: canonicalUrl(input.url),
+    inLanguage: 'ar',
   };
 }
 
