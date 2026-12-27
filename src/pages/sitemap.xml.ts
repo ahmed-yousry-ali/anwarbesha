@@ -24,7 +24,16 @@ export const GET: APIRoute = async () => {
     loc: `${SITE.url}/${entry.data.slug}/`,
     lastmod: entry.data.updated,
   }));
-  const contentEntries = [...serviceEntries, ...pageEntries];
+  const blogEntries = [
+    { loc: `${SITE.url}/blog/`, lastmod: new Date().toISOString().slice(0, 10) },
+    ... (await getCollection('blog'))
+      .filter((entry) => !entry.data.draft)
+      .map((entry) => ({
+        loc: `${SITE.url}/blog/${entry.id}/`,
+        lastmod: (entry.data.updatedAt ?? entry.data.publishedAt).toISOString().slice(0, 10),
+      })),
+  ];
+  const contentEntries = [...serviceEntries, ...pageEntries, ...blogEntries];
   const latestUpdated =
     contentEntries
       .map((entry) => entry.lastmod)
