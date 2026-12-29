@@ -27,3 +27,6 @@
 
 ### 2026-12-28 — ctr-meta-anwarbesha (تحسين CTR من بيانات GSC)
 - 2026-12-28: حُدّث وصف الميتا للرئيسية (`src/pages/index.astro:68`) ووصف صفحة `/تنظيف-منازل-ببيشة/` (`src/content/services/home-cleaning.md:4`) فقط، بناءً على GSC (28 يومًا حتى 2026-12-27): 472 ظهور / 4 نقرات؛ «شركة تنظيف ببيشة» 57 ظهور موضع 3.3 و«شركة تنظيف منازل ببيشة» 42 ظهور موضع 4.9 بصفر نقرات. لم تتغير Title/H1/URL. التحقق: `npm run verify` ✅ (167/167 اختبار) و`npm run launch-check` ✅ — commit محلي بانتظار «انشر».
+
+### 2026-12-29 — ramadan-home-cleaning-plan
+- مقال رمضان: تنظيف المنزل قبل رمضان في بيشة (`/blog/ramadan-home-cleaning-plan-bisha/`) أُضيف وتحديث عدادات اختبارات anwarbesha (21 صفحة مفهرسة + 404)؛ verify 168/168، launch-check OK.
