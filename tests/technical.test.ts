@@ -25,6 +25,7 @@ const PAGE_SLUGS = [
   'blog',
   'blog/home-cleaning-company-bisha',
   'blog/ramadan-home-cleaning-plan-bisha',
+  'blog/when-ac-needs-deep-clean',
 ];
 
 describe('robots.txt', () => {
@@ -38,13 +39,13 @@ describe('robots.txt', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('is built with 18 trailing-slash <loc> entries and no 404', () => {
+  it('is built with 22 trailing-slash <loc> entries and no 404', () => {
     expect(existsSync('dist/sitemap.xml')).toBe(true);
     const xml = read('dist/sitemap.xml');
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-    expect(locs).toHaveLength(21);
-    expect(new Set(locs).size).toBe(21);
+    expect(locs).toHaveLength(22);
+    expect(new Set(locs).size).toBe(22);
     expect(xml).not.toContain('404');
     const expected = [
       'https://anwarbesha.com/',
@@ -60,7 +61,7 @@ describe('sitemap.xml', () => {
   it('points every <loc> at a built HTML file and carries a lastmod date', () => {
     const xml = read('dist/sitemap.xml');
     const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
-    expect(blocks).toHaveLength(21);
+    expect(blocks).toHaveLength(22);
     for (const block of blocks) {
       const loc = block.match(/<loc>([^<]+)<\/loc>/)![1].trim();
       expect(block).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);

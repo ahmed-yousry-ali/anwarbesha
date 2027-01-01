@@ -161,10 +161,10 @@ function auditPageMetadata($: cheerio.CheerioAPI, route: string, indexable: bool
 }
 
 describe('SEO audit: every built indexable page', () => {
-  it('builds 21 indexable pages plus 404.html', () => {
-    expect(indexFiles).toHaveLength(21);
+  it('builds 22 indexable pages plus 404.html', () => {
+    expect(indexFiles).toHaveLength(22);
     expect(existsSync(NOT_FOUND)).toBe(true);
-    expect(allHtmlFiles).toHaveLength(22);
+    expect(allHtmlFiles).toHaveLength(23);
   });
 
   it('has unique titles and descriptions across the whole build', () => {
@@ -249,9 +249,9 @@ describe('SEO audit: internal links and crawl graph', () => {
     expect(checked).toBeGreaterThan(100);
   });
 
-  it('crawling from / reaches all 17 other pages (no orphans)', () => {
+  it('crawling from / reaches all 21 other pages (no orphans)', () => {
     const routes = new Set(pages.map((p) => p.route));
-    expect(routes.size).toBe(21);
+    expect(routes.size).toBe(22);
     const visited = new Set<string>(['/']);
     const queue = ['/'];
     while (queue.length > 0) {
@@ -269,7 +269,7 @@ describe('SEO audit: internal links and crawl graph', () => {
     for (const page of pages) {
       expect(visited.has(page.route), `orphan page not linked from /: ${page.route}`).toBe(true);
     }
-    expect(visited.size).toBe(21);
+    expect(visited.size).toBe(22);
   });
 });
 

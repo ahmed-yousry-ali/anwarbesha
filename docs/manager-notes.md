@@ -30,3 +30,6 @@
 
 ### 2026-12-29 — ramadan-home-cleaning-plan
 - مقال رمضان: تنظيف المنزل قبل رمضان في بيشة (`/blog/ramadan-home-cleaning-plan-bisha/`) أُضيف وتحديث عدادات اختبارات anwarbesha (21 صفحة مفهرسة + 404)؛ verify 168/168، launch-check OK.
+
+### 2027-01-02 — anwarbesha-ac-article-2027-01-02 (مقال المكيف)
+- 2027-01-02: أُنشئ المقال `/blog/when-ac-needs-deep-clean/` من `research/content-wave1-2026-12-26/briefs/brief-anwarbesha-02.md` (قراءة فقط، بدون تعديل البريف/المسودة) بنمط المقالات الحالي: Article/BreadcrumbList Schema، 5 أسئلة شائعة، روابط داخلية إلى `/تنظيف-مكيفات-ببيشة/` و`/` و`/تواصل/` وخدمات مرتبطة؛ حقائق PRODUCT.md فقط مع «تبدأ من 50 ر.س» للمكيفات. حُدّثت عدادات الاختبارات (22 صفحة قابلة للفهرسة + 404) و`state.md`. التحقق: `npm run verify` ✅ (169/169) و`npm run launch-check` ✅ — commit + push (تفويض النشر الدائم).
